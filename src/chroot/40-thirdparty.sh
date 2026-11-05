@@ -14,7 +14,7 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg]
   > /etc/apt/sources.list.d/github-cli.list
 
 # Firefox .deb từ Mozilla (ưu tiên hơn bản "snap transitional" của Ubuntu)
-if is_true "$INSTALL_FIREFOX"; then
+if [ "$BROWSER" = firefox ]; then
   retry curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/packages.mozilla.org.asc
   echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" \
     > /etc/apt/sources.list.d/mozilla.list
@@ -45,8 +45,67 @@ fi
 apt_update
 apt_install "${pkgs[@]}"
 
-if is_true "$INSTALL_CHROME"; then
+if [ "$BROWSER" = chrome ]; then
   apt_install "$(fetch https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb "google-chrome-$(date +%Y%m%d).deb")"
+fi
+
+# Zen Browser (nhân Firefox, giao diện đẹp) — tarball chính thức vào /opt/zen
+if [ "$BROWSER" = zen ]; then
+  step "Zen Browser"
+  tmp=$(mktemp -d)
+  tar -xJf "$(gh_release_file zen-browser/desktop 'zen.linux-x86_64.tar.xz')" -C "$tmp"
+  rm -rf /opt/zen && mv "$tmp/zen" /opt/zen && rm -rf "$tmp"
+  missing=$(ldd /opt/zen/zen-bin /opt/zen/libxul.so 2>/dev/null | awk '/not found/ {print $1}' | sort -u | tr '\n' ' ')
+  [ -z "$missing" ] || warn "Zen thiếu thư viện: $missing"
+  # USB live: tắt tự cập nhật (thư mục /opt chỉ root ghi được) + telemetry
+  install -d /opt/zen/distribution
+  cat > /opt/zen/distribution/policies.json <<'EOF'
+{
+  "policies": {
+    "DisableAppUpdate": true,
+    "DisableTelemetry": true,
+    "DontCheckDefaultBrowser": true
+  }
+}
+EOF
+  ln -sf /opt/zen/zen /usr/local/bin/zen
+  for sz in 16 32 48 64 128; do
+    f=/opt/zen/browser/chrome/icons/default/default$sz.png
+    [ -f "$f" ] && install -D -m 644 "$f" "/usr/share/icons/hicolor/${sz}x${sz}/apps/zen-browser.png"
+  done
+  cat > /usr/share/applications/zen.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Zen Browser
+GenericName=Trình duyệt web
+Comment=Duyệt web nhanh, gọn, đẹp
+Exec=/opt/zen/zen %u
+Icon=zen-browser
+Terminal=false
+StartupNotify=true
+StartupWMClass=zen
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;application/pdf;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=Cửa sổ mới
+Exec=/opt/zen/zen --new-window %u
+
+[Desktop Action new-private-window]
+Name=Cửa sổ riêng tư
+Exec=/opt/zen/zen --private-window %u
+EOF
+  update-alternatives --install /usr/bin/x-www-browser x-www-browser /opt/zen/zen 200
+  update-alternatives --install /usr/bin/gnome-www-browser gnome-www-browser /opt/zen/zen 200
+  cat > /etc/xdg/mimeapps.list <<'EOF'
+[Default Applications]
+text/html=zen.desktop
+application/xhtml+xml=zen.desktop
+x-scheme-handler/http=zen.desktop
+x-scheme-handler/https=zen.desktop
+EOF
+  ok "Zen $(sed -n 's/^Version=//p' /opt/zen/application.ini | head -n1)"
 fi
 
 # rclone bản mới nhất (bản Ubuntu quá cũ) — sao lưu lên Google Drive/S3/OneDrive…
@@ -61,8 +120,38 @@ apt_install "$(gh_release_file GyulyVGC/sniffnet 'Sniffnet_LinuxDEB_amd64.deb')"
 apt_install "$(gh_release_file sxyazi/yazi 'yazi-x86_64-unknown-linux-gnu.deb')"     # file manager TUI (Rust)
 apt_install "$(gh_release_file ClementTsang/bottom 'bottom_{ver}-1_amd64.deb')"      # btm (Rust)
 apt_install "$(gh_release_file fastfetch-cli/fastfetch 'fastfetch-linux-amd64.deb')"
+apt_install "$(gh_release_file localsend/localsend 'LocalSend-{ver}-linux-x86-64.deb')"  # gửi file qua LAN (AirDrop mở)
 
 tmp=$(mktemp -d)
+# LocalSend CLI — gửi/nhận file từ terminal (tiện khi GUI lỗi)
+tar -xzf "$(gh_release_file localsend/localsend 'LocalSend-CLI-{ver}-linux-x86-64.tar.gz')" -C "$tmp"
+lscli=$(find "$tmp" -type f -iname 'localsend*' -perm -u+x | head -n1)
+if [ -n "$lscli" ]; then install -m755 "$lscli" /usr/local/bin/localsend-cli; else warn "Không thấy binary LocalSend CLI"; fi
+rm -rf "${tmp:?}"/*
+
+# Telegram Desktop — tarball chính thức (repo Ubuntu không có)
+tg_url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://telegram.org/dl/desktop/linux)
+tar -xJf "$(fetch "$tg_url" "telegram-$(basename "$tg_url")")" -C "$tmp"
+tgbin=$(find "$tmp" -type f -name Telegram | head -n1)
+[ -n "$tgbin" ] || die "Không thấy binary Telegram trong tarball"
+rm -rf /opt/telegram && mv "$(dirname "$tgbin")" /opt/telegram
+ln -sf /opt/telegram/Telegram /usr/local/bin/telegram-desktop
+# Báo cho Telegram biết đã có "trình cập nhật ngoài" -> tắt tự cập nhật trong /opt
+install -d /etc/tdesktop && echo /opt/telegram/Telegram > /etc/tdesktop/externalupdater
+cat > /usr/share/applications/org.telegram.desktop.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Telegram
+Comment=Nhắn tin, gửi file nhanh giữa các máy
+Exec=/opt/telegram/Telegram -- %u
+Icon=org.telegram.desktop
+Terminal=false
+StartupWMClass=TelegramDesktop
+Categories=Chat;Network;InstantMessaging;
+MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;
+Keywords=tg;chat;im;messaging;
+EOF
+rm -rf "${tmp:?}"/*
 # zellij — terminal multiplexer (Rust)
 tar -xzf "$(gh_release_file zellij-org/zellij 'zellij-x86_64-unknown-linux-musl.tar.gz')" -C "$tmp"
 install -m755 "$tmp/zellij" /usr/local/bin/zellij

@@ -36,9 +36,13 @@ if [ -z "${GITHUB_TOKEN:-}" ] && command -v gh >/dev/null 2>&1; then
   GITHUB_TOKEN=$(gh auth token 2>/dev/null || true)
 fi
 
+# Volume phải cho phép device node / setuid (debootstrap tạo /dev, sudo cần suid)
+vol_opts=""
+case "$ENGINE" in *podman) vol_opts=":dev,suid,exec" ;; esac
+
 step "Chạy build trong container (volume: $VOLUME)"
 exec "$ENGINE" run --rm "${tty_flag[@]}" --privileged --network host \
   -e TERM="${TERM:-xterm-256color}" -e GITHUB_TOKEN="${GITHUB_TOKEN:-}" \
   -v "$PROJECT_DIR:/project" \
-  -v "$VOLUME:/work" \
+  -v "$VOLUME:/work$vol_opts" \
   "$IMAGE_NAME" bash /project/src/build.sh --work /work "$@"

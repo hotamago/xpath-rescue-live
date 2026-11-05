@@ -28,10 +28,10 @@ gv_list() {
   (IFS=,; echo "[${out[*]}]") | sed "s/','/', '/g"
 }
 
-favorites=$(gv_list 'firefox.desktop|google-chrome.desktop' 'org.gnome.Nautilus.desktop' 'org.gnome.Ptyxis.desktop' \
+favorites=$(gv_list 'zen.desktop|firefox.desktop|google-chrome.desktop''org.gnome.Nautilus.desktop' 'org.gnome.Ptyxis.desktop' \
   'dev.zed.Zed.desktop|zed.desktop' 'gparted.desktop|*GParted*.desktop' 'org.gnome.DiskUtility.desktop' \
-  'net.nokyan.Resources.desktop' '*sniffnet*.desktop' 'rustdesk.desktop' 'xpath-ventoy.desktop' \
-  'org.gnome.Settings.desktop')
+  'net.nokyan.Resources.desktop' '*sniffnet*.desktop' 'rustdesk.desktop' '*localsend*.desktop' \
+  'org.telegram.desktop.desktop' 'xpath-ventoy.desktop' 'org.gnome.Settings.desktop')
 
 ext_enabled=()
 while read -r e; do
@@ -58,7 +58,7 @@ apps=$(gv_list 'gparted.desktop|*GParted*.desktop' 'org.gnome.DiskUtility.deskto
 [org/gnome/desktop/app-folders/folders/xpath-net]
 name='Mạng & Từ xa'
 apps=$(gv_list '*sniffnet*.desktop' 'org.wireshark.Wireshark.desktop|wireshark.desktop' 'rustdesk.desktop' \
-  'org.remmina.Remmina.desktop' 'xpath-termshark.desktop')
+  'org.remmina.Remmina.desktop' '*localsend*.desktop' 'org.telegram.desktop.desktop' 'xpath-termshark.desktop')
 
 [org/gnome/desktop/app-folders/folders/xpath-sys]
 name='Hệ thống & Phần cứng'

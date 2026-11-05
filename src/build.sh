@@ -64,7 +64,15 @@ LOGS=$WORK_DIR/logs
 export XPATH_DL=$CACHE/dl
 
 mapfile -t CHROOT_STAGES < <(cd "$SRC_DIR/chroot" && ls -1 [0-9][0-9]-*.sh | sed 's/\.sh$//')
-STAGES=(bootstrap branding "${CHROOT_STAGES[@]}" squashfs iso)
+# branding đặt ngay trước stage chroot đầu tiên dùng tới nó (60-gnome) để
+# sửa logo/theme chỉ phải chạy lại phần sau, không cài lại toàn bộ gói.
+STAGES=(bootstrap)
+for s in "${CHROOT_STAGES[@]}"; do
+  if [[ ! " ${STAGES[*]} " =~ " branding " ]] && [ "${s%%-*}" -ge 60 ]; then STAGES+=(branding); fi
+  STAGES+=("$s")
+done
+[[ " ${STAGES[*]} " =~ " branding " ]] || STAGES+=(branding)
+STAGES+=(squashfs iso)
 
 # -----------------------------------------------------------------------------
 #  Mount / unmount chroot an toàn
@@ -172,6 +180,17 @@ stage_branding() {
   wallpaper=$(find "$PROJECT_DIR/assets/bg" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) | sort | head -n1)
   [ -n "$wallpaper" ] || die "Không thấy ảnh nền trong assets/bg/"
 
+  # Font bitmap cho GRUB (Latin + tiếng Việt + mũi tên/ký hiệu)
+  local fdir="$BRAND/grub/xpath" ranges="0x20-0x7E,0xA0-0x24F,0x300-0x36F,0x1E00-0x1EFF,0x2000-0x206F,0x2190-0x21FF,0x2300-0x23FF,0x25A0-0x25FF"
+  local sz
+  mkdir -p "$fdir"
+  for sz in 14 16 18 20; do
+    grub-mkfont -n "Inter" -s "$sz" -r "$ranges" -o "$fdir/inter-regular-$sz.pf2" "$inter/Inter-Regular.otf"
+  done
+  for sz in 20 22; do
+    grub-mkfont -n "Inter SemiBold" -s "$sz" -r "$ranges" -o "$fdir/inter-semibold-$sz.pf2" "$inter/Inter-SemiBold.otf"
+  done
+
   python3 "$SRC_DIR/branding/make-assets.py" \
     --logo "$PROJECT_DIR/assets/logo.png" \
     --wallpaper "$wallpaper" \
@@ -179,19 +198,10 @@ stage_branding() {
     --font-medium "$inter/Inter-Medium.otf" \
     --font-bold "$inter/Inter-SemiBold.otf" \
     --symbols "$symfont" \
+    --grub-fonts "$fdir" \
     --name "$DISTRO_NAME" --tagline "$DISTRO_TAGLINE" \
     --version "$DISTRO_VERSION" --base "$UBUNTU_VERSION_LABEL" \
     --out "$BRAND"
-
-  # Font bitmap cho GRUB (Latin + tiếng Việt + mũi tên/ký hiệu)
-  local fdir="$BRAND/grub/xpath" ranges="0x20-0x7E,0xA0-0x24F,0x300-0x36F,0x1E00-0x1EFF,0x2000-0x206F,0x2190-0x21FF,0x2300-0x23FF,0x25A0-0x25FF"
-  local sz
-  for sz in 14 16 18 20; do
-    grub-mkfont -n "Inter" -s "$sz" -r "$ranges" -o "$fdir/inter-regular-$sz.pf2" "$inter/Inter-Regular.otf"
-  done
-  for sz in 20 22 28; do
-    grub-mkfont -n "Inter SemiBold" -s "$sz" -r "$ranges" -o "$fdir/inter-semibold-$sz.pf2" "$inter/Inter-SemiBold.otf"
-  done
   rm -rf "$symdir"
   ok "Branding: $(find "$BRAND" -type f | wc -l) tệp"
 }
@@ -401,4 +411,4 @@ main() {
   step "Hoàn tất sau $((SECONDS / 60)) phút $((SECONDS % 60)) giây"
 }
 
-main "$@"
+main "$@"; exit $?
