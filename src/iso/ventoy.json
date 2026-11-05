@@ -1,0 +1,31 @@
+{
+  "theme": {
+    "file": "/ventoy/theme/xpath/theme.txt",
+    "gfxmode": "1920x1080",
+    "display_mode": "GUI",
+    "fonts": [
+      "/ventoy/theme/xpath/inter-regular-14.pf2",
+      "/ventoy/theme/xpath/inter-regular-16.pf2",
+      "/ventoy/theme/xpath/inter-regular-18.pf2",
+      "/ventoy/theme/xpath/inter-regular-20.pf2",
+      "/ventoy/theme/xpath/inter-semibold-20.pf2",
+      "/ventoy/theme/xpath/inter-semibold-22.pf2"
+    ]
+  },
+  "menu_class": [
+    { "key": "xpath-rescue", "class": "xpath" },
+    { "key": "Win", "class": "windows" },
+    { "key": "win", "class": "windows" },
+    { "key": "ubuntu", "class": "linux" },
+    { "key": "MX-", "class": "linux" },
+    { "key": "debian", "class": "linux" },
+    { "key": "fedora", "class": "linux" },
+    { "key": "arch", "class": "linux" }
+  ],
+  "persistence": [
+    {
+      "image": "/@ISO_NAME@",
+      "backend": "/xpath-persistence.dat"
+    }
+  ]
+}

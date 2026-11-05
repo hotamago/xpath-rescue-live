@@ -18,6 +18,9 @@ gvfs-backends
 gvfs-fuse
 libspa-0.2-bluetooth
 libnss-mdns
+dconf-cli
+gtk-update-icon-cache
+libglib2.0-bin
 gnome-remote-desktop
 network-manager-openvpn-gnome
 

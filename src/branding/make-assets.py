@@ -282,6 +282,7 @@ def main():
         "ram": "\U000F035B", "persist": "\U000F0193", "advanced": "", "safe": "\U000F0379",
         "debug": "", "memtest": "\U000F061A", "windows": "", "disk": "",
         "firmware": "", "reboot": "", "shutdown": "",
+        "iso": "\U000F01D8", "linux": "",          # cho menu Ventoy
     }
     icon_color = (226, 216, 255)
     for cls, ch in icons.items():
