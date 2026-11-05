@@ -1,0 +1,24 @@
+#!/bin/bash
+# Chạy khi đăng nhập GNOME (một lần mỗi phiên live / một lần nếu có persistence).
+# Máy ảo hoặc không có GPU tăng tốc -> tắt animation + blur để mượt hơn.
+state="$HOME/.local/state/xpath"
+flag="$state/session-tuned"
+[ -f "$flag" ] && exit 0
+mkdir -p "$state"
+
+soft=0
+virt=$(systemd-detect-virt 2>/dev/null || echo none)
+[ "$virt" != "none" ] && soft=1
+renderer=$(timeout 5 glxinfo -B 2>/dev/null | sed -n 's/.*OpenGL renderer string: //p')
+case "$renderer" in
+  *llvmpipe*|*softpipe*|"") soft=1 ;;
+esac
+
+if [ "$soft" -eq 1 ]; then
+  gsettings set org.gnome.desktop.interface enable-animations false
+  gnome-extensions disable blur-my-shell@aunetx 2>/dev/null || true
+  echo "virt=$virt renderer=${renderer:-?} -> chế độ nhẹ" > "$state/session-tune.log"
+else
+  echo "virt=$virt renderer=$renderer -> đầy đủ hiệu ứng" > "$state/session-tune.log"
+fi
+touch "$flag"

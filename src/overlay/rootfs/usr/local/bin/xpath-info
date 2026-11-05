@@ -1,0 +1,24 @@
+#!/bin/bash
+# xpath-info — thông tin bản build và trạng thái phiên live
+P=$'\e[38;5;141m'; B=$'\e[1m'; R=$'\e[0m'
+. /etc/xpath/xpath.conf 2>/dev/null
+row() { printf '  %s%-16s%s %s\n' "$B" "$1" "$R" "$2"; }
+
+printf '%s%s%s %s\n\n' "$P$B" "${DISTRO_NAME:-XPath Rescue}" "$R" "${DISTRO_VERSION:-}"
+row "Hệ điều hành" "$(. /etc/os-release; echo "$PRETTY_NAME")"
+row "Kernel" "$(uname -r)"
+if [ -d /sys/firmware/efi ]; then
+  row "Boot" "UEFI — $(mokutil --sb-state 2>/dev/null | head -n1 || echo 'Secure Boot: ?')"
+else
+  row "Boot" "Legacy BIOS"
+fi
+if grep -qw persistent /proc/cmdline; then mode="persistent (lưu thay đổi)"; else mode="live (mất thay đổi khi tắt)"; fi
+grep -qw toram /proc/cmdline && mode="$mode, chạy từ RAM"
+row "Chế độ" "$mode"
+row "RAM" "$(free -h | awk '/^Mem:/ {print $3 " / " $2 " dùng"}'), zram: $(swapon --show=NAME,SIZE --noheadings 2>/dev/null | tr '\n' ' ')"
+row "Máy" "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(cat /sys/class/dmi/id/product_name 2>/dev/null)"
+echo
+if [ -f /usr/share/xpath/versions.txt ]; then
+  printf '%sPhiên bản công cụ (lúc build):%s\n' "$B" "$R"
+  sed -n '2,$p' /usr/share/xpath/versions.txt | sed 's/^/  /'
+fi

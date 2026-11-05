@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Comment=AI agent của Anthropic trong terminal
+Exec=xdg-terminal-exec zsh -ic 'claude; exec zsh'
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;

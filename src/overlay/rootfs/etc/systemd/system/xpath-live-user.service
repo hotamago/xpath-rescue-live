@@ -1,0 +1,14 @@
+[Unit]
+Description=XPath Rescue: thiết lập người dùng live (mật khẩu, sudo)
+DefaultDependencies=no
+After=local-fs.target systemd-sysusers.service
+Before=display-manager.service gdm.service systemd-user-sessions.service
+ConditionPathExists=/etc/xpath/xpath.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/xpath/live-user-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

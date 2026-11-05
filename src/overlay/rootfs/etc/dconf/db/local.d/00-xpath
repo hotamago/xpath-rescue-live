@@ -1,0 +1,170 @@
+# =============================================================================
+#  XPath Rescue — giá trị mặc định GNOME (người dùng vẫn tự đổi được).
+#  Phong cách: GNOME/Yaru gốc + dock & icon kiểu macOS, tông tím theo hình nền.
+#  favorite-apps / enabled-extensions / app-folders: xem 01-xpath-generated.
+# =============================================================================
+
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='@GTK_THEME@'
+icon-theme='@ICON_THEME@'
+accent-color='@ACCENT_COLOR@'
+cursor-theme='Yaru'
+font-name='Ubuntu Sans 11'
+document-font-name='Ubuntu Sans 11'
+monospace-font-name='JetBrainsMono Nerd Font 11'
+clock-format='24h'
+clock-show-date=true
+clock-show-weekday=true
+show-battery-percentage=true
+enable-hot-corners=false
+
+[org/gnome/desktop/wm/preferences]
+button-layout='appmenu:minimize,maximize,close'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/xpath/xpath-peak.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/xpath/xpath-peak.jpg'
+picture-options='zoom'
+primary-color='#241040'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/xpath/xpath-peak.jpg'
+picture-options='zoom'
+primary-color='#241040'
+lock-enabled=false
+ubuntu-lock-on-suspend=false
+
+# Cứu dữ liệu có thể chạy hàng giờ: không tắt màn hình / không ngủ
+[org/gnome/desktop/session]
+idle-delay=uint32 0
+
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
+idle-dim=false
+
+# Gõ tiếng Việt: Super+Space để chuyển US <-> Bamboo
+[org/gnome/desktop/input-sources]
+sources=[('xkb', '@KEYBOARD_LAYOUT@'), ('ibus', 'Bamboo')]
+per-window=false
+
+[org/gnome/desktop/peripherals/touchpad]
+tap-to-click=true
+two-finger-scrolling-enabled=true
+
+[org/gnome/mutter]
+dynamic-workspaces=true
+edge-tiling=true
+center-new-windows=true
+experimental-features=['scale-monitor-framebuffer', 'xwayland-native-scaling']
+
+[org/gnome/desktop/privacy]
+report-technical-problems=false
+send-software-usage-stats=false
+
+[org/gnome/system/location]
+enabled=false
+
+[org/gnome/desktop/notifications]
+show-in-lock-screen=false
+
+# Không đánh chỉ mục file (nặng CPU trên phiên live)
+[org/freedesktop/tracker/miner/files]
+index-recursive-directories=@as []
+index-single-directories=@as []
+index-applications=false
+index-on-battery=false
+
+[org/gnome/nautilus/preferences]
+show-delete-permanently=true
+show-create-link=true
+
+[org/gtk/gtk4/settings/file-chooser]
+sort-directories-first=true
+
+[org/gtk/settings/file-chooser]
+sort-directories-first=true
+
+[org/gnome/shell]
+welcome-dialog-last-shown-version='999'
+disable-user-extensions=false
+disabled-extensions=['ding@rastersoft.com']
+
+# ---- Dock kiểu macOS: dưới đáy, ở giữa, tự ẩn khi bị cửa sổ che -----------------
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+extend-height=false
+dock-fixed=false
+autohide=true
+intellihide=true
+intellihide-mode='ALL_WINDOWS'
+dash-max-icon-size=44
+show-apps-at-top=false
+show-trash=true
+show-mounts=true
+show-mounts-network=true
+custom-theme-shrink=true
+apply-custom-theme=false
+transparency-mode='FIXED'
+background-opacity=0.35
+running-indicator-style='DOTS'
+click-action='minimize-or-previews'
+scroll-action='cycle-windows'
+multi-monitor=true
+hot-keys=true
+
+# ---- Thanh trên: [logo] [1 +] [giờ] ...... [CPU RAM °C] ...... [tray][vi][⚙] ----
+[org/gnome/shell/extensions/just-perfection]
+clock-menu-position=2
+clock-menu-position-offset=20
+startup-status=0
+workspace-popup=false
+animation=4
+world-clock=false
+weather=false
+window-demands-attention-focus=true
+support-notifier-type=0
+accessibility-menu=false
+
+[org/gnome/shell/extensions/vitals]
+hot-sensors=['_processor_usage_', '_memory_usage_', '__temperature_max__', '_system_load_1m_', '__network-rx_max__']
+position-in-panel=1
+fixed-widths=true
+use-higher-precision=false
+monitor-cmd='resources'
+
+[org/gnome/shell/extensions/Logo-menu]
+use-custom-icon=true
+custom-icon-path='/usr/share/xpath/branding/xpath-mark-light.png'
+symbolic-icon=false
+menu-button-icon-size=20
+menu-button-icon-click-type=1
+menu-button-terminal='ptyxis --new-window'
+menu-button-system-monitor='resources'
+menu-button-extensions-app='com.mattjakeman.ExtensionManager.desktop'
+hide-softwarecentre=true
+show-lockscreen=true
+show-power-options=false
+
+[org/gnome/shell/extensions/space-bar/behavior]
+smart-workspace-names=false
+show-empty-workspaces=true
+
+[org/gnome/shell/extensions/clipboard-indicator]
+history-size=50
+display-mode=0
+
+# ---- Terminal Ptyxis ---------------------------------------------------------
+[org/gnome/Ptyxis]
+default-profile-uuid='b7c1e3a0d4f54c6a9e2f1a8b3c5d7e90'
+profile-uuids=['b7c1e3a0d4f54c6a9e2f1a8b3c5d7e90']
+use-system-font=true
+restore-session=false
+restore-window-size=false
+default-columns=uint32 112
+default-rows=uint32 30
+
+[org/gnome/Ptyxis/Profiles/b7c1e3a0d4f54c6a9e2f1a8b3c5d7e90]
+label='XPath'
+opacity=0.94

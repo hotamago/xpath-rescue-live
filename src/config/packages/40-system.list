@@ -1,0 +1,43 @@
+# Phần cứng, khởi động, bảo mật, cứu hộ Windows.
+
+# Thông tin & stress test phần cứng
+lshw
+hwinfo
+inxi
+lm-sensors
+i2c-tools
+?edid-decode
+stress-ng
+memtester
+s-tui
+nvtop
+iotop-c
+btop
+?hardinfo2
+cpu-x
+
+# Firmware / boot / sửa GRUB
+fwupd
+fwupd-signed
+flashrom
+sbsigntool
+?efitools
+grub-efi-amd64-bin
+grub-pc-bin
+grub2-common
+
+# Bảo mật / quét mã độc offline
+clamav
+clamtk
+chkrootkit
+rkhunter
+lynis
+age
+openssl
+
+# Cứu hộ Windows (reset mật khẩu, registry, BitLocker, WIM)
+chntpw
+libhivex-bin
+wimtools
+cabextract
+?msitools

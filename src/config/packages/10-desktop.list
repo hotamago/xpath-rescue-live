@@ -1,0 +1,50 @@
+# GNOME 50 (phiên "Ubuntu") — không snap, không recommends thừa.
+ubuntu-desktop-minimal
+gdm3
+ubuntu-session
+gnome-shell-ubuntu-extensions
+gsettings-ubuntu-schemas
+yaru-theme-gtk
+yaru-theme-gnome-shell
+yaru-theme-icon
+yaru-theme-sound
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+xdg-utils
+gnome-keyring
+libpam-gnome-keyring
+policykit-desktop-privileges
+gvfs-backends
+gvfs-fuse
+libspa-0.2-bluetooth
+libnss-mdns
+gnome-remote-desktop
+network-manager-openvpn-gnome
+
+# Ứng dụng nền tảng
+ptyxis
+file-roller
+gnome-text-editor
+loupe
+papers
+gnome-calculator
+gnome-disk-utility
+baobab
+gnome-logs
+gnome-tweaks
+gnome-shell-extension-manager
+dconf-editor
+resources
+
+# Phông chữ (Ubuntu Sans + emoji; Nerd Font tải riêng ở bước third-party)
+fonts-ubuntu
+fonts-noto-color-emoji
+fonts-liberation
+fonts-dejavu-core
+
+# Gõ tiếng Việt: ibus (ibus-bamboo thêm từ PPA ở bước third-party)
+ibus
+ibus-gtk
+ibus-gtk3
+ibus-gtk4
+im-config

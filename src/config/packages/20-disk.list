@@ -1,0 +1,63 @@
+# Ổ đĩa, phân vùng, hệ thống tệp, cứu dữ liệu, sao lưu, USB.
+
+# Phân vùng & định dạng
+gparted
+parted
+gdisk
+dosfstools
+mtools
+exfatprogs
+ntfs-3g
+btrfs-progs
+xfsprogs
+f2fs-tools
+?jfsutils
+?hfsprogs
+?hfsplus
+?nilfs-tools
+lvm2
+mdadm
+cryptsetup
+dislocker
+zfsutils-linux
+?udisks2-btrfs
+?udisks2-lvm2
+
+# Sức khoẻ ổ đĩa / USB
+smartmontools
+gsmartcontrol
+nvme-cli
+hdparm
+sdparm
+f3
+?usbview
+
+# Cứu dữ liệu & điều tra
+testdisk
+gddrescue
+ddrescueview
+foremost
+?scalpel
+?safecopy
+sleuthkit
+extundelete
+ext4magic
+nwipe
+
+# Clone / sao lưu / ảnh đĩa
+partclone
+fsarchiver
+?clonezilla
+timeshift
+borgbackup
+restic
+squashfs-tools
+xorriso
+pv
+progress
+
+# Phân tích dung lượng (gdu: Go, dust: Rust, duf: Go)
+gdu
+du-dust
+duf
+ncdu

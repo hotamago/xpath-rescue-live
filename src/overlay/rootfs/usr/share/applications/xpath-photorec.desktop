@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PhotoRec
+Comment=Khôi phục file đã xoá (TUI)
+Exec=xdg-terminal-exec sudo photorec
+Icon=drive-harddisk
+Terminal=false
+Categories=System;Utility;

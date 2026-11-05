@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ventoy
+Comment=Tạo USB đa boot Windows/Linux
+Exec=xpath-ventoy
+Icon=drive-removable-media-usb
+Terminal=false
+Categories=System;Utility;

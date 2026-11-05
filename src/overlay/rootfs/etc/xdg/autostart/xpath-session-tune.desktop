@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=XPath session tune
+Comment=Tắt hiệu ứng nặng khi chạy trong máy ảo / không có GPU
+Exec=/usr/lib/xpath/session-tune
+NoDisplay=true
+X-GNOME-Autostart-Phase=Applications
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=GNOME;ubuntu:GNOME;

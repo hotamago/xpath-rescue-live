@@ -1,0 +1,86 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+# XPath Rescue — prompt hai dòng, tông tím–hồng theo hình nền.
+# Biểu tượng dùng JetBrainsMono Nerd Font (viết bằng mã \u… để file luôn đúng).
+
+add_newline = true
+command_timeout = 800
+
+format = """
+[╭─](bold #9d7cd8)$os$username$hostname$directory$git_branch$git_state$git_status\
+$nodejs$python$rust$golang$container$sudo$cmd_duration$status
+[╰─](bold #9d7cd8)$character"""
+right_format = "$time"
+
+[os]
+disabled = false
+style = "bold #c4a7ff"
+format = "[$symbol]($style)"
+
+[os.symbols]
+Ubuntu = " "
+Linux = " "
+
+[username]
+show_always = false
+style_user = "bold #f5c2e7"
+style_root = "bold #ff5c8a"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = true
+style = "bold #f5c2e7"
+format = "[@$hostname]($style) "
+
+[directory]
+style = "bold #c4a7ff"
+truncation_length = 4
+truncate_to_repo = false
+read_only = " "
+read_only_style = "#ff5c8a"
+format = "[ $path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+symbol = " "
+style = "bold #f0a6ca"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "bold #ffb86c"
+format = "([$all_status$ahead_behind]($style) )"
+
+[nodejs]
+format = "[ $version](bold #8bd5a0) "
+
+[python]
+format = "[ ${version}( \\($virtualenv\\))](bold #e5c07b) "
+
+[rust]
+format = "[ $version](bold #f78c6c) "
+
+[golang]
+format = "[ $version](bold #7dcfff) "
+
+[container]
+format = "[ $name](bold #82aaff) "
+
+[sudo]
+disabled = false
+format = "[ ](bold #ff5c8a)"
+
+[cmd_duration]
+min_time = 2000
+format = "[ $duration](#a6accd) "
+
+[status]
+disabled = false
+format = "[✘ $status](bold #ff5c8a) "
+
+[character]
+success_symbol = "[❯](bold #c4a7ff)"
+error_symbol = "[❯](bold #ff5c8a)"
+vimcmd_symbol = "[❮](bold #8bd5a0)"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[ $time](#7f7a99)"

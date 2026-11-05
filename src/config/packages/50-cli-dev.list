@@ -1,0 +1,34 @@
+# CLI hiện đại (ưu tiên Rust) + môi trường lập trình.
+
+# Shell & terminal
+zsh
+tmux
+mc
+neovim
+micro
+
+# Bộ CLI Rust/Go phổ biến
+ripgrep
+fd-find
+bat
+eza
+zoxide
+fzf
+starship
+git-delta
+procs
+sd
+tealdeer
+hyperfine
+
+# Lập trình (python chính dùng uv, cài ở bước user)
+build-essential
+pkg-config
+python3
+python3-venv
+python3-pip
+python-is-python3
+pipx
+sqlite3
+yq
+?shellcheck

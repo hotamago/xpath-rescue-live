@@ -1,0 +1,78 @@
+# Hệ thống lõi + live boot (casper) — bắt buộc.
+# Cú pháp: mỗi dòng một gói, '#' là chú thích, tiền tố '?' = tuỳ chọn
+# (bỏ qua nếu repo không có). Kernel lấy từ KERNEL_PACKAGE trong build.conf.
+
+ubuntu-minimal
+ubuntu-standard
+systemd-sysv
+casper
+initramfs-tools
+busybox-initramfs
+user-setup
+discover
+laptop-detect
+os-prober
+sudo
+locales
+tzdata
+keyboard-configuration
+console-setup
+kbd
+
+# Boot splash
+plymouth
+plymouth-theme-spinner
+plymouth-label
+
+# Phần cứng / firmware / đồ hoạ (mesa = fallback phần mềm cho Zed, GNOME)
+pciutils
+usbutils
+dmidecode
+lsscsi
+mesa-utils
+mesa-vulkan-drivers
+libgl1-mesa-dri
+?thermald
+memtest86+
+efibootmgr
+mokutil
+
+# Mạng cơ bản
+network-manager
+wpasupplicant
+iw
+rfkill
+wireless-regdb
+modemmanager
+bluez
+
+# Tiện ích nền
+ca-certificates
+curl
+wget
+gnupg
+git
+jq
+rsync
+xz-utils
+zstd
+unzip
+zip
+7zip
+file
+less
+nano
+vim
+bash-completion
+man-db
+manpages
+htop
+lsof
+psmisc
+tree
+openssh-client
+systemd-zram-generator
+systemd-oomd
+software-properties-common
+libcap2-bin
+fontconfig

@@ -1,0 +1,15 @@
+# Image builder cho XPath Rescue (podman hoặc docker).
+# Chứa công cụ tạo rootfs, squashfs, GRUB, ISO và sinh branding.
+FROM docker.io/library/ubuntu:26.04
+
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      debootstrap squashfs-tools xorriso mtools dosfstools \
+      grub-common grub-pc-bin grub-efi-amd64-bin \
+      python3 python3-pil fonts-inter \
+      ca-certificates curl gnupg jq git rsync zstd xz-utils unzip file \
+      binutils cpio util-linux kmod \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /project

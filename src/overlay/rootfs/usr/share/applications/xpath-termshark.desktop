@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Termshark
+Comment=Bắt gói tin trong terminal
+Exec=xdg-terminal-exec sudo termshark
+Icon=network-wired
+Terminal=false
+Categories=Network;System;

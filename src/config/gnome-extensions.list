@@ -1,0 +1,12 @@
+# GNOME Shell extensions tải từ extensions.gnome.org (bản tương thích GNOME 50).
+# Ubuntu Dock + AppIndicator + Tiling Assistant đã có sẵn trong gói
+# gnome-shell-ubuntu-extensions nên không cần liệt kê ở đây.
+# Tiền tố '?' = tuỳ chọn (lỗi tải thì bỏ qua, không làm hỏng build).
+
+Vitals@CoreCoding.com                      # CPU/RAM/nhiệt độ giữa thanh trên
+just-perfection-desktop@just-perfection    # đồng hồ sang trái, tăng tốc animation
+space-bar@luchrioh                         # chỉ báo workspace kiểu "1 +"
+clipboard-indicator@tudmotu.com            # lịch sử clipboard
+caffeine@patapon.info                      # chống ngủ khi đang cứu dữ liệu
+blur-my-shell@aunetx                       # hiệu ứng kính mờ kiểu macOS
+logomenu@aryan_k                           # menu logo XPath góc trái (kiểu Apple menu)

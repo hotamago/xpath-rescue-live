@@ -1,0 +1,17 @@
+#!/bin/bash
+# Chạy sớm khi boot (trước GDM). casper xoá trắng mật khẩu người dùng live và
+# tự thêm sudo NOPASSWD -> đặt lại theo cấu hình XPath.
+set -u
+. /etc/xpath/xpath.conf
+
+if id "$LIVE_USER" >/dev/null 2>&1 && [ -s /etc/xpath/live-user.hash ]; then
+  usermod -p "$(cat /etc/xpath/live-user.hash)" "$LIVE_USER"
+fi
+
+if [ "${SUDO_NOPASSWD:-true}" = "true" ]; then
+  echo "$LIVE_USER ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/casper
+  chmod 0440 /etc/sudoers.d/casper
+else
+  rm -f /etc/sudoers.d/casper
+fi
+exit 0

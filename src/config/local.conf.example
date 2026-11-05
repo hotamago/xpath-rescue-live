@@ -1,0 +1,10 @@
+# Copy thành local.conf rồi sửa. local.conf không được commit lên git.
+# Ghi đè bất kỳ biến nào trong build.conf.
+
+LIVE_USER_PASSWORD="doi-mat-khau-o-day"
+
+# Ví dụ khác:
+# BUILD_MIRROR="http://archive.ubuntu.com/ubuntu"
+# SUDO_NOPASSWD="false"
+# INSTALL_CHROME="true"
+# SQUASHFS_LEVEL=9

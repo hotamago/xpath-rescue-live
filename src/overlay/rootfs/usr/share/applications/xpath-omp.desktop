@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=oh-my-pi
+Comment=AI coding agent đa mô hình (omp)
+Exec=xdg-terminal-exec zsh -ic 'omp --allow-home; exec zsh'
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;

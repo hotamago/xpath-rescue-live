@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Codex CLI
+Comment=AI agent của OpenAI trong terminal
+Exec=xdg-terminal-exec zsh -ic 'codex; exec zsh'
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;

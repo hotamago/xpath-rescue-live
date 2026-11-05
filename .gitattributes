@@ -1,0 +1,9 @@
+# Script chạy trong Linux: luôn LF, kể cả khi checkout trên Windows
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.ttf binary
+*.otf binary

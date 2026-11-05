@@ -1,0 +1,15 @@
+# Sản phẩm build
+/out/
+*.iso
+*.iso.sha256
+
+# Cấu hình & ghi chú riêng (có mật khẩu)
+/src/config/local.conf
+/docs/info.md
+
+# Rác
+*.tmp
+*.part
+__pycache__/
+.DS_Store
+Thumbs.db

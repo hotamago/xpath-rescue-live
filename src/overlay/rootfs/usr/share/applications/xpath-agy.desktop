@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Antigravity CLI
+Comment=AI agent của Google trong terminal
+Exec=xdg-terminal-exec zsh -ic 'agy; exec zsh'
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;

@@ -1,0 +1,55 @@
+# Mạng: chẩn đoán, quét, bắt gói, truy cập từ xa, VPN.
+
+# Chẩn đoán
+iproute2
+net-tools
+iputils-tracepath
+traceroute
+mtr-tiny
+bind9-dnsutils
+whois
+ethtool
+wavemon
+arp-scan
+?ipcalc
+?sipcalc
+iperf3
+?speedtest-cli
+?nload
+
+# TUI hiện đại (Rust: gping, trippy, xh)
+gping
+trippy
+xh
+nethogs
+iftop
+bmon
+
+# Quét & bắt gói
+nmap
+?ncat
+netcat-openbsd
+socat
+tcpdump
+tshark
+wireshark
+termshark
+
+# Truyền tải / chia sẻ
+aria2
+openssh-server
+sshfs
+mosh
+?autossh
+lftp
+cifs-utils
+smbclient
+nfs-common
+?avahi-utils
+
+# Remote desktop / VPN
+remmina
+remmina-plugin-rdp
+remmina-plugin-vnc
+wireguard-tools
+openvpn

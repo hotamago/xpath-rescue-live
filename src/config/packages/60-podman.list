@@ -1,0 +1,13 @@
+# Container (chỉ cài khi INSTALL_PODMAN=true).
+# distrobox cho phép chạy Arch (AUR/pacman), Fedora (dnf)... ngay trong ISO.
+podman
+crun
+buildah
+podman-compose
+distrobox
+fuse-overlayfs
+uidmap
+passt
+slirp4netns
+?aardvark-dns
+?netavark

@@ -1,0 +1,61 @@
+#!/bin/bash
+# rescue — bảng tra nhanh công cụ cứu hộ của XPath Rescue
+P=$'\e[38;5;141m'; B=$'\e[1m'; D=$'\e[2m'; Y=$'\e[33m'; R=$'\e[0m'
+h() { printf '\n%s%s▍%s%s\n' "$P" "$B" "$1" "$R"; }
+c() { printf '  %s%-34s%s %s\n' "$B" "$1" "$R" "$2"; }
+
+. /etc/xpath/xpath.conf 2>/dev/null
+printf '%s%s %s %s— gõ %srescue%s bất cứ lúc nào để xem lại\n' "$P$B" "${DISTRO_NAME:-XPath Rescue}" "${DISTRO_VERSION:-}" "$R$D" "$B" "$R"
+printf '%s⚠  Luôn xác định đúng ổ (lsblk -f) trước khi ghi; ổ sắp hỏng -> ddrescue tạo ảnh trước.%s\n' "$Y" "$R"
+
+h "Ổ đĩa & phân vùng"
+c "disks  /  lsblk -f  /  duf"        "liệt kê ổ, phân vùng, hệ thống tệp"
+c "gparted  /  gnome-disks"            "GUI phân vùng, format, tạo/ghi ảnh đĩa"
+c "sudo smartctl -a /dev/sdX"          "sức khoẻ HDD/SSD (GUI: gsmartcontrol)"
+c "sudo nvme smart-log /dev/nvme0"     "sức khoẻ NVMe"
+c "sudo f3probe --destructive /dev/sdX" "phát hiện USB/thẻ nhớ giả dung lượng"
+c "gdu  /  dust  /  ncdu"              "xem thư mục nào chiếm dung lượng"
+
+h "Cứu dữ liệu"
+c "sudo ddrescue /dev/sdX img map"     "chép ổ sắp hỏng sang ảnh (làm TRƯỚC khi sửa)"
+c "sudo testdisk"                      "khôi phục bảng phân vùng / boot sector"
+c "sudo photorec"                      "khôi phục file đã xoá (ghi ra ổ KHÁC)"
+c "foremost / sleuthkit / ext4magic"   "khôi phục & điều tra nâng cao"
+c "partclone / fsarchiver / clonezilla" "clone, sao lưu phân vùng"
+c "rclone config && rclone copy"       "đẩy dữ liệu cứu được lên Google Drive/S3…"
+
+h "Windows"
+c "sudo mount -t ntfs3 -o ro /dev/X /mnt" "mount NTFS chỉ đọc (an toàn)"
+c "sudo dislocker -V /dev/X -p<KEY> -- /mnt/bl" "mở ổ BitLocker bằng recovery key"
+c "sudo chntpw -i .../config/SAM"      "reset/mở khoá tài khoản Windows local"
+c "hivexsh  /  wimlib-imagex"          "registry offline / ảnh WIM"
+c "xpath-ventoy"                       "tạo USB đa boot Windows/Linux (Ventoy)"
+
+h "Khởi động (GRUB/UEFI)"
+c "boot-repair"                        "sửa GRUB/boot tự động (GUI)"
+c "sudo efibootmgr -v"                 "xem/sửa mục boot UEFI"
+c "sudo os-prober"                     "tìm các hệ điều hành đã cài"
+c "mokutil --sb-state"                 "trạng thái Secure Boot"
+
+h "Mạng"
+c "nmcli / nmtui"                      "kết nối Wi-Fi, mạng dây"
+c "gping 1.1.1.1  /  trippy host"      "ping & traceroute dạng đồ hoạ (Rust)"
+c "sudo nmap -sn 192.168.1.0/24"       "quét thiết bị trong LAN (arp-scan -l)"
+c "sudo bandwhich / nethogs / iftop"   "ai đang dùng băng thông"
+c "sudo termshark / wireshark / sniffnet" "bắt & phân tích gói tin"
+c "rustdesk  /  remmina"               "điều khiển từ xa / được hỗ trợ từ xa"
+c "sudo systemctl start ssh|tailscaled" "bật SSH / Tailscale (tắt sẵn)"
+
+h "Phần cứng & hệ thống"
+c "inxi -Fxz  /  sudo lshw -short"     "tổng quan phần cứng"
+c "sensors  /  s-tui  /  stress-ng"    "nhiệt độ, stress CPU"
+c "btop  /  btm  /  resources"         "giám sát tài nguyên"
+c "sudo freshclam && clamscan -ri /mnt" "quét virus ổ Windows offline"
+c "xpath-info"                         "thông tin bản build, boot mode, phiên bản"
+
+h "AI & lập trình"
+c "claude  /  codex  /  agy  /  omp"   "AI agent hỗ trợ xử lý sự cố"
+c "zed  /  nvim  /  micro"             "trình soạn thảo"
+c "uv  /  python  /  nvm  /  node"     "Python (uv) và Node.js (nvm)"
+c "distrobox create -i archlinux"      "dùng pacman/AUR, dnf… trong container"
+printf '\n'

@@ -1,0 +1,21 @@
+#!/bin/bash
+# xpath-ventoy — mở Ventoy (giao diện web) để tạo USB đa boot.
+# Ventoy GUI gốc khó chạy với quyền root trên Wayland nên dùng WebUI cục bộ.
+VDIR=/opt/ventoy
+PORT=24680
+[ -x "$VDIR/VentoyWeb.sh" ] || { echo "Không thấy Ventoy ở $VDIR"; exit 1; }
+
+if [ "$1" = "--cli" ]; then
+  shift
+  cd "$VDIR" && exec sudo ./Ventoy2Disk.sh "$@"
+fi
+
+if ! ss -ltn 2>/dev/null | grep -q ":$PORT "; then
+  pkexec bash -c "cd '$VDIR' && exec ./VentoyWeb.sh -H 127.0.0.1 -p $PORT" >/dev/null 2>&1 &
+  for _ in $(seq 1 20); do
+    ss -ltn 2>/dev/null | grep -q ":$PORT " && break
+    sleep 0.5
+  done
+fi
+xdg-open "http://127.0.0.1:$PORT" >/dev/null 2>&1 &
+echo "Ventoy WebUI: http://127.0.0.1:$PORT  (dòng lệnh: xpath-ventoy --cli -i /dev/sdX)"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hướng dẫn cứu hộ
+Comment=Bảng tra nhanh công cụ XPath Rescue
+Exec=xdg-terminal-exec zsh -ic 'rescue; exec zsh'
+Icon=xpath-logo
+Terminal=false
+Categories=System;
