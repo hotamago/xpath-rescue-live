@@ -1,4 +1,12 @@
 {
+  "control": [
+    { "VTOY_WIN11_BYPASS_CHECK": "1" },
+    { "VTOY_WIN11_BYPASS_NRO": "1" },
+    { "VTOY_FILT_DOT_UNDERSCORE_FILE": "1" },
+    { "VTOY_SECONDARY_BOOT_MENU": "0" },
+    { "VTOY_MENU_TIMEOUT": "15" },
+    { "VTOY_DEFAULT_IMAGE": "/XPath/@ISO_NAME@" }
+  ],
   "theme": {
     "file": "/ventoy/theme/xpath/theme.txt",
     "gfxmode": "1920x1080",
@@ -17,15 +25,27 @@
     { "key": "Win", "class": "windows" },
     { "key": "win", "class": "windows" },
     { "key": "ubuntu", "class": "linux" },
-    { "key": "MX-", "class": "linux" },
     { "key": "debian", "class": "linux" },
     { "key": "fedora", "class": "linux" },
     { "key": "arch", "class": "linux" }
   ],
+  "menu_alias": [
+    { "image": "/XPath/@ISO_NAME@", "alias": "XPath Rescue @VERSION@  —  cứu hộ / sửa lỗi" }
+  ],
+  "menu_tip": {
+    "left": "7%",
+    "top": "93%",
+    "color": "#bfaee6",
+    "tips": [
+      { "image": "/XPath/@ISO_NAME@", "tip": "Ubuntu 26.04 + GNOME, có lưu thay đổi (persistence)" }
+    ]
+  },
   "persistence": [
     {
-      "image": "/@ISO_NAME@",
-      "backend": "/xpath-persistence.dat"
+      "image": "/XPath/@ISO_NAME@",
+      "backend": "/XPath/xpath-persistence.dat",
+      "autosel": 1,
+      "timeout": 10
     }
   ]
 }

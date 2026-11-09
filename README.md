@@ -29,6 +29,14 @@ giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop,
 
 Danh sách công cụ đầy đủ: [docs/TOOLS.md](docs/TOOLS.md) — ghi USB, persistence, Ventoy: [docs/USB.md](docs/USB.md).
 
+## Tạo USB
+
+```powershell
+.\make-usb.ps1 -List                          # USB đang cắm
+.\make-usb.ps1 -Disk 3 -ExpectModel KIOXIA    # Ventoy: XPath + Windows 11 + Ubuntu + persistence + vùng dữ liệu exFAT
+.\make-usb.ps1 -Disk 3 -Update                # chỉ thay ISO XPath mới, giữ dữ liệu
+```
+
 ## Build
 
 Yêu cầu: Windows 11 + WSL2 Ubuntu (có `podman`) hoặc một máy Linux có podman/docker; ~25 GB trống
@@ -95,6 +103,7 @@ assets/              logo + hình nền gốc
 docs/                tài liệu, ảnh minh hoạ
 build.ps1            build từ Windows (WSL + podman)
 test-vm.ps1          chạy thử bằng VirtualBox
+make-usb.ps1         tạo USB Ventoy cứu hộ / USB lưu trữ
 src/
   build.sh           điều phối các stage (chạy trong container)
   run-in-container.sh  tạo image builder + chạy build.sh
