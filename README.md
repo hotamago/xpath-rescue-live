@@ -4,7 +4,13 @@ USB cứu hộ đa năng của **hotamago**, dựa trên **Ubuntu 26.04 LTS** (G
 giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop, cài sẵn bộ công cụ
 ổ đĩa / mạng / USB / Windows và các AI agent (Claude Code, Codex, Antigravity, oh-my-pi).
 
-![Menu GRUB](docs/images/grub-preview.png)
+![Menu GRUB](docs/images/grub-uefi.png)
+
+| Desktop GNOME | Nút SSH (Quick Settings) |
+|---|---|
+| ![Desktop](docs/images/desktop.png) | ![SSH](docs/images/ssh-menu.png) |
+
+<sub>Ảnh chụp thật từ VirtualBox (UEFI). BIOS, UEFI và UEFI + Secure Boot đều đã boot thử được.</sub>
 
 ## Điểm chính
 
