@@ -44,7 +44,8 @@ c "sudo nmap -sn 192.168.1.0/24"       "quét thiết bị trong LAN (arp-scan -
 c "sudo bandwhich / nethogs / iftop"   "ai đang dùng băng thông"
 c "sudo termshark / wireshark / sniffnet" "bắt & phân tích gói tin"
 c "rustdesk  /  remmina"               "điều khiển từ xa / được hỗ trợ từ xa"
-c "sudo systemctl start ssh|tailscaled" "bật SSH / Tailscale (tắt sẵn)"
+c "xpath-ssh on | off"                 "bật/tắt SSH + in IP & lệnh kết nối (hoặc nút SSH ở Quick Settings)"
+c "sudo systemctl start tailscaled"    "bật Tailscale (tắt sẵn) rồi: sudo tailscale up"
 
 h "Phần cứng & hệ thống"
 c "inxi -Fxz  /  sudo lshw -short"     "tổng quan phần cứng"

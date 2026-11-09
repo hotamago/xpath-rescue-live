@@ -1,12 +1,17 @@
 # GNOME Shell extensions tải từ extensions.gnome.org (bản tương thích GNOME 50).
-# Ubuntu Dock + AppIndicator + Tiling Assistant đã có sẵn trong gói
-# gnome-shell-ubuntu-extensions nên không cần liệt kê ở đây.
+# Bộ này theo cấu hình GNOME máy gốc của hotamago (backup 2026-11-05).
+# Có sẵn trong gói, không cần liệt kê: AppIndicator, Tiling Assistant (Ubuntu),
+# User Themes (gnome-shell-extension-user-theme); dash-iconsize-fix@hotamago nằm
+# trong overlay (src/overlay/rootfs/usr/share/gnome-shell/extensions).
 # Tiền tố '?' = tuỳ chọn (lỗi tải thì bỏ qua, không làm hỏng build).
 
-Vitals@CoreCoding.com                      # CPU/RAM/nhiệt độ giữa thanh trên
-just-perfection-desktop@just-perfection    # đồng hồ sang trái, tăng tốc animation
-space-bar@luchrioh                         # chỉ báo workspace kiểu "1 +"
-clipboard-indicator@tudmotu.com            # lịch sử clipboard
-caffeine@patapon.info                      # chống ngủ khi đang cứu dữ liệu
-blur-my-shell@aunetx                       # hiệu ứng kính mờ kiểu macOS
-logomenu@aryan_k                           # menu logo XPath góc trái (kiểu Apple menu)
+Vitals@CoreCoding.com                                  # CPU/RAM/nhiệt độ giữa thanh trên
+space-bar@luchrioh                                     # chỉ báo workspace kiểu "1 +"
+top-bar-organizer@julian.gse.jsts.xyz                  # sắp xếp thanh trên (giờ bên trái)
+clipboard-indicator@tudmotu.com                        # lịch sử clipboard (Super+C)
+caffeine@patapon.info                                  # chống ngủ khi đang cứu dữ liệu
+blur-my-shell@aunetx                                   # hiệu ứng kính mờ
+dash2dock-lite@icedman.github.com                      # dock kiểu macOS (thay Ubuntu Dock)
+?compiz-alike-magic-lamp-effect@hermes83.github.com    # hiệu ứng thu nhỏ "đèn thần"
+?nosleep@ilyasturki.com                                # giữ màn hình sáng
+?logomenu@aryan_k                                      # menu logo XPath góc trái

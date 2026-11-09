@@ -17,6 +17,11 @@ grep -qw toram /proc/cmdline && mode="$mode, chạy từ RAM"
 row "Chế độ" "$mode"
 row "RAM" "$(free -h | awk '/^Mem:/ {print $3 " / " $2 " dùng"}'), zram: $(swapon --show=NAME,SIZE --noheadings 2>/dev/null | tr '\n' ' ')"
 row "Máy" "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(cat /sys/class/dmi/id/product_name 2>/dev/null)"
+if systemctl is-active --quiet ssh.service ssh.socket 2>/dev/null; then
+  row "SSH" "đang BẬT — xem: xpath-ssh"
+else
+  row "SSH" "tắt (bật: xpath-ssh on)"
+fi
 echo
 if [ -f /usr/share/xpath/versions.txt ]; then
   printf '%sPhiên bản công cụ (lúc build):%s\n' "$B" "$R"

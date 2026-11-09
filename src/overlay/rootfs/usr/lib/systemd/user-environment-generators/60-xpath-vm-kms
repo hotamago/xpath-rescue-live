@@ -1,0 +1,6 @@
+#!/bin/sh
+# VirtualBox/VMware (driver vmwgfx, không 3D): mutter dùng atomic KMS bị lỗi
+# "Page flip failed: drmModeAtomicCommit: Invalid argument" -> màn hình đứng hình,
+# dock/thanh trên không vẽ lại. Ép KMS kiểu cũ CHỈ khi gặp vmwgfx; máy thật không đổi.
+[ -d /sys/module/vmwgfx ] && echo MUTTER_DEBUG_FORCE_KMS_MODE=simple
+exit 0

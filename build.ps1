@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Build XPath Rescue ISO từ Windows (WSL Ubuntu + podman rootful).
 

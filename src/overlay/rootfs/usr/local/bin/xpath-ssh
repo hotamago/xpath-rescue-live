@@ -1,0 +1,204 @@
+#!/usr/bin/python3
+"""xpath-ssh — bật/tắt máy chủ SSH và in thông tin để máy khác kết nối vào.
+
+  xpath-ssh            trạng thái + lệnh kết nối
+  xpath-ssh on|off     bật / tắt (tắt sẽ đóng cả các phiên đang mở)
+  xpath-ssh toggle
+  xpath-ssh status --json   (dùng cho extension GNOME xpath-ssh@hotamago)
+
+Mặc định SSH TẮT. Đăng nhập bằng tài khoản người dùng live + mật khẩu của nó,
+hoặc thêm khoá công khai vào ~/.ssh/authorized_keys.
+"""
+import json
+import os
+import pwd
+import socket
+import subprocess
+import sys
+
+HELPER = "/usr/lib/xpath/ssh-helper"
+SSHD_CONF = "/etc/ssh/sshd_config.d/50-xpath.conf"
+
+
+def sh(*argv, timeout=5):
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return 1, ""
+
+
+def is_active():
+    for unit in ("ssh.service", "ssh.socket"):
+        if sh("systemctl", "is-active", "--quiet", unit)[0] == 0:
+            return True
+    return False
+
+
+def port():
+    try:
+        with open(SSHD_CONF, encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) == 2 and parts[0].lower() == "port":
+                    return int(parts[1])
+    except (OSError, ValueError):
+        pass
+    return 22
+
+
+def kind_of(ifname):
+    if ifname.startswith("tailscale"):
+        return "Tailscale"
+    if ifname.startswith(("wl", "wlan")):
+        return "Wi-Fi"
+    if ifname.startswith(("en", "eth")):
+        return "LAN"
+    if ifname.startswith(("usb", "rndis", "enx")):
+        return "USB"
+    if ifname.startswith(("wg", "tun", "tap")):
+        return "VPN"
+    return ifname
+
+
+def addresses():
+    out = []
+    rc, txt = sh("ip", "-j", "-4", "addr", "show", "up")
+    if rc != 0 or not txt:
+        return out
+    for link in json.loads(txt):
+        name = link.get("ifname", "")
+        if name == "lo" or name.startswith(("docker", "podman", "veth", "virbr", "br-", "cni")):
+            continue
+        for a in link.get("addr_info", []):
+            if a.get("scope") == "global" and a.get("local"):
+                out.append({"iface": name, "kind": kind_of(name), "ip": a["local"]})
+    # LAN/Wi-Fi trước, Tailscale/VPN sau
+    order = {"LAN": 0, "Wi-Fi": 1, "USB": 2, "Tailscale": 3, "VPN": 4}
+    out.sort(key=lambda x: order.get(x["kind"], 9))
+    return out
+
+
+def fingerprint():
+    for t in ("ed25519", "ecdsa", "rsa"):
+        path = f"/etc/ssh/ssh_host_{t}_key.pub"
+        if os.path.exists(path):
+            rc, txt = sh("ssh-keygen", "-lf", path)
+            if rc == 0 and txt:
+                p = txt.split()
+                return f"{p[1]} ({p[-1].strip('()')})" if len(p) >= 2 else txt
+    return ""
+
+
+def sessions():
+    rc, txt = sh("ss", "-Htn", "state", "established", f"( sport = :{port()} )")
+    if rc != 0 or not txt:
+        return []
+    peers = []
+    for line in txt.splitlines():
+        cols = line.split()
+        if len(cols) >= 4:
+            peers.append(cols[-1].rsplit(":", 1)[0].strip("[]"))
+    return peers
+
+
+def login_user():
+    for cand in (os.environ.get("SUDO_USER"), os.environ.get("PKEXEC_UID")):
+        if cand:
+            try:
+                return pwd.getpwuid(int(cand)).pw_name if cand.isdigit() else cand
+            except (KeyError, ValueError):
+                pass
+    try:
+        user = pwd.getpwuid(os.getuid()).pw_name
+    except KeyError:
+        user = "root"
+    if user == "root":
+        try:
+            with open("/etc/xpath/xpath.conf", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("LIVE_USER="):
+                        return line.split("=", 1)[1].strip().strip('"')
+        except OSError:
+            pass
+    return user
+
+
+def status():
+    host = socket.gethostname()
+    p = port()
+    user = login_user()
+    active = is_active()
+    addrs = addresses()
+    popt = "" if p == 22 else f"-p {p} "
+    cmds = [{"label": f"{a['kind']} · {a['iface']}", "cmd": f"ssh {popt}{user}@{a['ip']}"} for a in addrs]
+    mdns = ""
+    if sh("systemctl", "is-active", "--quiet", "avahi-daemon.service")[0] == 0:
+        mdns = f"{host}.local"
+        cmds.append({"label": "mDNS (cùng mạng LAN)", "cmd": f"ssh {popt}{user}@{mdns}"})
+    peers = sessions() if active else []
+    return {
+        "active": active,
+        "user": user,
+        "host": host,
+        "port": p,
+        "mdns": mdns,
+        "addresses": addrs,
+        "commands": cmds,
+        "fingerprint": fingerprint() if active else "",
+        "sessions": len(peers),
+        "peers": peers,
+    }
+
+
+def switch(on):
+    action = "on" if on else "off"
+    argv = [HELPER, action] if os.geteuid() == 0 else ["pkexec", HELPER, action]
+    return subprocess.run(argv).returncode
+
+
+def print_human(st):
+    P, B, G, D, R = "\033[38;5;141m", "\033[1m", "\033[32m", "\033[2m", "\033[0m"
+    if not sys.stdout.isatty():
+        P = B = G = D = R = ""
+    if not st["active"]:
+        print(f"{B}SSH:{R} đang TẮT  (bật: {B}xpath-ssh on{R})")
+        return
+    print(f"{B}SSH:{R} {G}đang BẬT{R}  — cổng {st['port']}, tài khoản {B}{st['user']}{R} (mật khẩu đăng nhập của tài khoản này)")
+    if not st["commands"]:
+        print("  Chưa có địa chỉ IP — kiểm tra mạng (nmtui).")
+    for c in st["commands"]:
+        print(f"  {P}{c['label']:<22}{R} {B}{c['cmd']}{R}")
+    if st["fingerprint"]:
+        print(f"  {D}Host key: {st['fingerprint']}{R}")
+    if st["sessions"]:
+        print(f"  Đang có {st['sessions']} phiên kết nối từ: {', '.join(st['peers'])}")
+    print(f"  {D}Tắt: xpath-ssh off (đóng luôn các phiên đang mở){R}")
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else "status"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if cmd in ("on", "off", "toggle"):
+        on = (not is_active()) if cmd == "toggle" else (cmd == "on")
+        rc = switch(on)
+        if rc != 0:
+            print("Không đổi được trạng thái SSH (mã lỗi %d)." % rc, file=sys.stderr)
+            return rc
+        print_human(status())
+        return 0
+    if cmd == "status":
+        st = status()
+        if "--json" in argv:
+            print(json.dumps(st, ensure_ascii=False))
+        else:
+            print_human(st)
+        return 0
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

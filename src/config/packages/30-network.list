@@ -45,6 +45,7 @@ lftp
 cifs-utils
 smbclient
 nfs-common
+avahi-daemon
 ?avahi-utils
 
 # Remote desktop / VPN

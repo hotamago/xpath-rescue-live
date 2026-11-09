@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Chạy thử ISO XPath Rescue trong VirtualBox.
 
@@ -33,7 +33,9 @@ if ($Stop) {
     if ($running) { VB controlvm $VmName poweroff | Out-Null; Write-Host "Đã tắt $VmName" }
     return
 }
-if ($Screenshot -and $running -and -not $Iso) {
+$bootParams = @('Iso', 'Firmware', 'SecureBoot', 'MemoryMB', 'Cpus', 'Headless') |
+    Where-Object { $PSBoundParameters.ContainsKey($_) }
+if ($Screenshot -and $running -and -not $bootParams) {
     # VM đang chạy: chỉ chụp màn hình (sau khi chờ nếu có)
     if ($WaitSeconds -gt 0) { Start-Sleep -Seconds $WaitSeconds }
     $shot = if ([IO.Path]::IsPathRooted($Screenshot)) { $Screenshot } else { Join-Path (Get-Location) $Screenshot }
@@ -57,7 +59,8 @@ if ($exists) { VB unregistervm $VmName --delete | Out-Null }
 VB createvm --name $VmName --ostype Ubuntu_64 --register | Out-Null
 VB modifyvm $VmName --memory $MemoryMB --cpus $Cpus --firmware $Firmware `
     --graphicscontroller vmsvga --vram 128 --nic1 nat --mouse usbtablet `
-    --usb-xhci on --rtc-useutc on --audio-enabled off | Out-Null
+    --usb-xhci on --rtc-use-utc on --audio-enabled off `
+    --natpf1 "ssh,tcp,127.0.0.1,2222,,22" | Out-Null
 VB storagectl $VmName --name SATA --add sata --portcount 2 | Out-Null
 VB storageattach $VmName --storagectl SATA --port 0 --device 0 --type dvddrive --medium $Iso | Out-Null
 

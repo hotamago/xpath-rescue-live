@@ -40,7 +40,12 @@ export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
 export MANROFFOPT="-c"
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 command -v fzf >/dev/null && source <(fzf --zsh)
-command -v starship >/dev/null && eval "$(starship init zsh)"
+# Console tty (TERM=linux) không có Nerd Font -> prompt đơn giản thay cho starship
+if [[ $TERM == linux ]]; then
+  PROMPT='%F{magenta}%n@%m%f %F{blue}%~%f %(?.%F{green}.%F{red})%#%f '
+elif command -v starship >/dev/null; then
+  eval "$(starship init zsh)"
+fi
 
 # fzf-tab: xem trước thư mục khi Tab
 zstyle ':completion:*' menu no
@@ -51,6 +56,8 @@ alias ls='eza --icons=auto --group-directories-first'
 alias ll='eza -lh --icons=auto --group-directories-first --git'
 alias la='eza -lah --icons=auto --group-directories-first --git'
 alias lt='eza --tree --level=2 --icons=auto'
+# Console tty không có Nerd Font -> bỏ icon của eza
+[[ $TERM == linux ]] && export EZA_ICONS_AUTO=0 && alias ls='eza --group-directories-first' ll='eza -lh --group-directories-first --git' la='eza -lah --group-directories-first --git' lt='eza --tree --level=2'
 alias bat='batcat'
 alias disks='lsblk -o NAME,SIZE,TYPE,FSTYPE,FSVER,LABEL,MOUNTPOINTS,MODEL'
 alias ports='sudo ss -tulpn'
@@ -61,6 +68,8 @@ alias ff='fastfetch'
 # Chào một lần mỗi phiên boot
 if [[ -o interactive ]] && [[ ! -e "${XDG_RUNTIME_DIR:-/tmp}/.xpath-greeted" ]]; then
   : > "${XDG_RUNTIME_DIR:-/tmp}/.xpath-greeted"
-  command -v fastfetch >/dev/null && fastfetch
+  if command -v fastfetch >/dev/null; then
+    if [[ $TERM == linux ]]; then fastfetch -c ~/.config/fastfetch/tty.jsonc; else fastfetch; fi
+  fi
   print -P "%F{141}➜%f Gõ %Brescue%b để xem bảng tra công cụ cứu hộ, %Bxpath-info%b để xem thông tin bản build.\n"
 fi

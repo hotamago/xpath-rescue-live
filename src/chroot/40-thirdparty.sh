@@ -55,7 +55,7 @@ if [ "$BROWSER" = zen ]; then
   tmp=$(mktemp -d)
   tar -xJf "$(gh_release_file zen-browser/desktop 'zen.linux-x86_64.tar.xz')" -C "$tmp"
   rm -rf /opt/zen && mv "$tmp/zen" /opt/zen && rm -rf "$tmp"
-  missing=$(ldd /opt/zen/zen-bin /opt/zen/libxul.so 2>/dev/null | awk '/not found/ {print $1}' | sort -u | tr '\n' ' ')
+  missing=$(LD_LIBRARY_PATH=/opt/zen ldd /opt/zen/zen-bin /opt/zen/libxul.so 2>/dev/null | awk '/not found/ {print $1}' | sort -u | tr '\n' ' ')
   [ -z "$missing" ] || warn "Zen thiếu thư viện: $missing"
   # USB live: tắt tự cập nhật (thư mục /opt chỉ root ghi được) + telemetry
   install -d /opt/zen/distribution
@@ -173,7 +173,11 @@ fontdir=/usr/share/fonts/truetype/nerd-fonts
 rm -rf "$fontdir"; mkdir -p "$fontdir"
 tar -xJf "$(fetch "https://github.com/ryanoasis/nerd-fonts/releases/download/$tag/JetBrainsMono.tar.xz" "nerd-fonts-$tag-JetBrainsMono.tar.xz")" \
   -C "$fontdir" --wildcards 'JetBrainsMonoNerdFont-Regular.ttf' 'JetBrainsMonoNerdFont-Bold.ttf' \
-  'JetBrainsMonoNerdFont-Italic.ttf' 'JetBrainsMonoNerdFont-BoldItalic.ttf'
+  'JetBrainsMonoNerdFont-Italic.ttf' 'JetBrainsMonoNerdFont-BoldItalic.ttf' \
+  'JetBrainsMonoNerdFontMono-Regular.ttf' 'JetBrainsMonoNerdFontMono-Bold.ttf'
+tar -xJf "$(fetch "https://github.com/ryanoasis/nerd-fonts/releases/download/$tag/FiraCode.tar.xz" "nerd-fonts-$tag-FiraCode.tar.xz")" \
+  -C "$fontdir" --wildcards 'FiraCodeNerdFont-Regular.ttf' 'FiraCodeNerdFont-Bold.ttf' \
+  'FiraCodeNerdFontMono-Regular.ttf' 'FiraCodeNerdFontMono-Bold.ttf'
 tar -xJf "$(fetch "https://github.com/ryanoasis/nerd-fonts/releases/download/$tag/NerdFontsSymbolsOnly.tar.xz" "nerd-fonts-$tag-NerdFontsSymbolsOnly.tar.xz")" \
   -C "$fontdir" --wildcards 'SymbolsNerdFont-Regular.ttf' 'SymbolsNerdFontMono-Regular.ttf'
 chmod 644 "$fontdir"/*.ttf
@@ -183,7 +187,7 @@ fc-cache -f >/dev/null
 wtag=$(retry gh_latest_tag vinceliuice/WhiteSur-icon-theme)
 tmp=$(mktemp -d)
 tar -xzf "$(fetch "https://github.com/vinceliuice/WhiteSur-icon-theme/archive/refs/tags/$wtag.tar.gz" "WhiteSur-icon-theme-$wtag.tar.gz")" -C "$tmp"
-(cd "$tmp"/WhiteSur-icon-theme-* && ./install.sh -d /usr/share/icons -t "$WHITESUR_COLOR" >/dev/null)
+(cd "$tmp"/WhiteSur-icon-theme-* && ./install.sh -d /usr/share/icons -t $WHITESUR_COLOR >/dev/null)
 rm -rf "$tmp"
 [ -d "/usr/share/icons/$ICON_THEME" ] || die "Không thấy icon theme $ICON_THEME sau khi cài WhiteSur ($(ls /usr/share/icons | tr '\n' ' '))"
 for d in /usr/share/icons/WhiteSur*; do gtk-update-icon-cache -qf "$d" || true; done
@@ -211,6 +215,11 @@ while read -r entry; do
     glib-compile-schemas "$dest/schemas"
   fi
   chmod -R u=rwX,go=rX "$dest"
+  # Vá lỗi tương thích GNOME 50: StWidget không còn vfunc_event để gọi super
+  # ("Virtual function not implemented ... event") -> trả về PROPAGATE.
+  if [ "$uuid" = logomenu@aryan_k ]; then
+    sed -i 's/return super\.vfunc_event(event);/return Clutter.EVENT_PROPAGATE;/' "$dest/extension.js"
+  fi
   ok "$uuid v$ver"
 done < <(read_list "$SRC/config/gnome-extensions.list")
 glib-compile-schemas /usr/share/glib-2.0/schemas

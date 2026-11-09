@@ -264,14 +264,17 @@ def main():
     bg.alpha_composite(bottom)
     bg.convert("RGB").save(gdir / "background.jpg", quality=90, subsampling=2, progressive=False)
 
-    card_w, card_h = int(W * 0.32), int(H * 0.84)
+    card_w, card_h = int(W * 0.26) + 150, int(H * 0.84)   # khớp "26%+150" trong theme.txt
     card = rounded_rect((card_w, card_h), 30, fill=(16, 8, 32, 168), outline=(255, 255, 255, 26), width=2)
     card.save(gdir / "card.png")
     logo_px = fit(logo_light, 300, 80)
     logo_px.save(gdir / "logo.png")
 
-    sel = rounded_rect((61, 61), 14, fill=BRAND_PURPLE + (220,), outline=LAVENDER + (90,), width=1)
-    nine_slice(sel, 14, gdir, "select")
+    # Viền 9-slice của mục đang chọn được vẽ TRÀN ra ngoài ô mục đúng bằng cỡ slice,
+    # nên slice (8px) phải <= item_spacing để không đè lên dòng kế bên.
+    SEL_B = 8
+    sel = rounded_rect((SEL_B * 2 + 1, SEL_B * 2 + 1), SEL_B, fill=BRAND_PURPLE + (235,), outline=LAVENDER + (110,), width=1)
+    nine_slice(sel, SEL_B, gdir, "select")
     thumb = rounded_rect((7, 21), 3, fill=LAVENDER + (170,))
     nine_slice(thumb, 3, gdir, "scroll_thumb")
     frame = rounded_rect((7, 21), 3, fill=(255, 255, 255, 18))
@@ -317,14 +320,6 @@ terminal-width: "88%"
 terminal-height: "84%"
 
 + image {{
-    left = 4%
-    top = 8%
-    width = 32%
-    height = 84%
-    file = "card.png"
-}}
-
-+ image {{
     left = 4%+54
     top = 8%+54
     width = {logo_px.width}
@@ -335,7 +330,7 @@ terminal-height: "84%"
 + label {{
     left = 4%+56
     top = 8%+150
-    width = 32%-112
+    width = 26%+38
     height = 26
     text = "{a.tagline}"
     font = "{fonts['inter-regular-18']}"
@@ -345,7 +340,7 @@ terminal-height: "84%"
 + label {{
     left = 4%+56
     top = 8%+178
-    width = 32%-112
+    width = 26%+38
     height = 22
     text = "{subtitle}"
     font = "{fonts['inter-regular-14']}"
@@ -355,15 +350,15 @@ terminal-height: "84%"
 + boot_menu {{
     left = 4%+34
     top = 8%+226
-    width = 32%-68
+    width = 26%+82
     height = 84%-300
     item_font = "{fonts['inter-regular-20']}"
     selected_item_font = "{fonts['inter-semibold-20']}"
     item_color = "#e6defa"
     selected_item_color = "#ffffff"
-    item_height = 46
+    item_height = 42
     item_padding = 12
-    item_spacing = 6
+    item_spacing = {SEL_B + 4}
     icon_width = 28
     icon_height = 28
     item_icon_space = 16
@@ -378,7 +373,7 @@ terminal-height: "84%"
     id = "__timeout__"
     left = 4%+56
     top = 92%-58
-    width = 32%-112
+    width = 26%+38
     height = 24
     text = "Tự khởi động sau %d giây"
     font = "{fonts['inter-regular-16']}"
@@ -386,14 +381,24 @@ terminal-height: "84%"
 }}
 
 + label {{
-    left = 38%
+    left = 32%+180
     top = 100%-46
-    width = 60%
+    width = 66%-200
     height = 24
     align = "right"
     text = "↑ ↓  chọn     Enter  khởi động     E  sửa lệnh     C  dòng lệnh"
     font = "{fonts['inter-regular-16']}"
     color = "#d8cff0"
+}}
+
+# Card nền đặt CUỐI: canvas của GRUB vẽ component theo thứ tự ngược (cái khai báo
+# đầu tiên nằm trên cùng) -> card khai báo cuối sẽ nằm dưới chữ/menu.
++ image {{
+    left = 4%
+    top = 8%
+    width = 26%+150
+    height = 84%
+    file = "card.png"
 }}
 """
     (gdir / "theme.txt").write_text(theme, encoding="utf-8")
@@ -422,12 +427,12 @@ terminal-height: "84%"
     f16 = ImageFont.truetype(a.font_regular, 16)
     d.text((cx + 56, cy + 150), a.tagline, font=f18, fill=(214, 200, 245))
     d.text((cx + 56, cy + 178), subtitle, font=f14, fill=(157, 140, 196))
-    items = [("xpath", f"{a.name} (Live)"), ("ram", f"{a.name} — chạy từ RAM"),
-             ("persist", f"{a.name} — lưu thay đổi"), ("advanced", "Tuỳ chọn nâng cao  ›"),
+    items = [("xpath", f"{a.name} (Live)"), ("ram", "Chạy từ RAM (rút USB ra được)"),
+             ("persist", "Lưu thay đổi (persistent)"), ("advanced", "Tuỳ chọn nâng cao  ›"),
              ("memtest", "Kiểm tra RAM (Memtest86+)"), ("windows", "Khởi động Windows"),
              ("firmware", "Cài đặt UEFI (BIOS)"), ("reboot", "Khởi động lại"), ("shutdown", "Tắt máy")]
     mx, my, mw = cx + 34, cy + 226, card_w - 68
-    sel_full = rounded_rect((mw - 10, 46), 14, fill=BRAND_PURPLE + (220,), outline=LAVENDER + (90,), width=1)
+    sel_full = rounded_rect((mw - 10, 46), 8, fill=BRAND_PURPLE + (220,), outline=LAVENDER + (90,), width=1)
     for i, (cls, text) in enumerate(items):
         y = my + i * 52
         if i == 0:

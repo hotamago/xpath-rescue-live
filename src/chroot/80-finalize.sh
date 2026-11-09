@@ -83,13 +83,18 @@ for u in NetworkManager-wait-online.service systemd-networkd-wait-online.service
   systemctl disable "$u" >/dev/null 2>&1 || true
 done
 systemctl mask packagekit.service packagekit-offline-update.service >/dev/null 2>&1 || true
+# casper-md5check đọc lại toàn bộ ISO mỗi lần boot (chậm trên USB) -> tắt; muốn kiểm tra
+# thủ công: cd /cdrom && md5sum -c md5sum.txt
+systemctl mask casper-md5check.service >/dev/null 2>&1 || true
 # Chỉ mục file (localsearch/tracker) rất nặng CPU trên phiên live → tắt
 for u in localsearch-3.service tracker-miner-fs-3.service; do
   systemctl --global mask "$u" >/dev/null 2>&1 || true
 done
 # ssh: tự sinh host key khi được bật (host key bị xoá lúc dọn dẹp)
 install -d /etc/systemd/system/ssh.service.d
-printf '[Service]\nExecStartPre=/usr/bin/ssh-keygen -A\n' > /etc/systemd/system/ssh.service.d/xpath-hostkeys.conf
+# (đặt lại danh sách ExecStartPre: unit gốc chạy "sshd -t" trước, sẽ lỗi khi chưa có key)
+printf '[Service]\nExecStartPre=\nExecStartPre=/usr/bin/ssh-keygen -A\nExecStartPre=/usr/sbin/sshd -t\n' \
+  > /etc/systemd/system/ssh.service.d/xpath-hostkeys.conf
 
 # -----------------------------------------------------------------------------
 step "initramfs (casper + Plymouth XPath)"

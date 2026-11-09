@@ -1,0 +1,6 @@
+{
+  "uuid": "dash-iconsize-fix@hotamago",
+  "name": "Dash icon-size crash fix",
+  "description": "Guards Dash._adjustIconSize against a null icon (firstIcon.icon is null) so a crash cannot wedge the shell's redraw queue and make pinned dock apps disappear.",
+  "shell-version": ["48", "49", "50", "51"]
+}

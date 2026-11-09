@@ -14,6 +14,8 @@ SRC_DIR=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
 PROJECT_DIR=$(dirname "$SRC_DIR")
 # shellcheck source=lib/common.sh
 . "$SRC_DIR/lib/common.sh"
+# shellcheck source=lib/ventoy-kit.sh
+. "$SRC_DIR/lib/ventoy-kit.sh"
 
 usage() {
   cat <<EOF
@@ -139,6 +141,7 @@ cleanup_on_exit() {
   if [ $rc -ne 0 ]; then
     warn "Build dừng với mã lỗi $rc. Log: $LOGS/  — sửa lỗi rồi chạy lại (tự tiếp tục từ stage hỏng)."
   fi
+  exit "$rc"
 }
 
 # -----------------------------------------------------------------------------
@@ -160,8 +163,10 @@ stage_bootstrap() {
 #  Stage: branding — sinh hình nền, logo, icon, GRUB theme, Plymouth từ assets/
 # -----------------------------------------------------------------------------
 stage_branding() {
-  rm -rf "$BRAND"
+  # Chỉ xoá NỘI DUNG: thư mục đang được bind-mount vào chroot (/xpath-branding),
+  # xoá cả thư mục sẽ làm chroot trỏ vào inode cũ đã mất.
   mkdir -p "$BRAND" "$XPATH_DL"
+  find "$BRAND" -mindepth 1 -delete
   local inter=/usr/share/fonts/opentype/inter
   [ -f "$inter/Inter-Regular.otf" ] || die "Thiếu font Inter (gói fonts-inter trong builder)"
 
@@ -263,9 +268,16 @@ stage_iso() {
   # Theme GRUB + memtest
   cp -r "$BRAND/grub/xpath" "$IMAGE/boot/grub/themes/"
   local f
-  for f in memtest86+x64.bin memtest86+x64.efi; do
-    [ -f "$CHROOT/boot/$f" ] && cp "$CHROOT/boot/$f" "$IMAGE/boot/"
-  done
+  # memtest86+ >= 7: một file mt86+x64 boot được cả BIOS (linux16) lẫn UEFI (linux)
+  if [ -f "$CHROOT/boot/mt86+x64" ]; then
+    cp "$CHROOT/boot/mt86+x64" "$IMAGE/boot/memtest86+x64.bin"
+    cp "$CHROOT/boot/mt86+x64" "$IMAGE/boot/memtest86+x64.efi"
+  else
+    for f in memtest86+x64.bin memtest86+x64.efi; do
+      if [ -f "$CHROOT/boot/$f" ]; then cp "$CHROOT/boot/$f" "$IMAGE/boot/"; fi
+    done
+  fi
+  [ -f "$IMAGE/boot/memtest86+x64.bin" ] || warn "Không thấy memtest86+ trong chroot/boot — menu RAM test sẽ ẩn"
   sed -e "s|@DISTRO_NAME@|$DISTRO_NAME|g" \
       -e "s|@DISTRO_ID@|$DISTRO_ID|g" \
       -e "s|@GRUB_TIMEOUT@|$GRUB_TIMEOUT|g" \
@@ -281,10 +293,13 @@ stage_iso() {
     dpkg-deb -x "$deb" "$bootfiles"
   done
   local shim mm grubefi
-  shim=$(ls "$bootfiles"/usr/lib/shim/shimx64.efi.signed.latest "$bootfiles"/usr/lib/shim/shimx64.efi.signed 2>/dev/null | head -n1)
-  mm=$(ls "$bootfiles"/usr/lib/shim/mmx64.efi 2>/dev/null | head -n1)
-  grubefi="$bootfiles/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed"
-  [ -f "$shim" ] && [ -f "$grubefi" ] || die "Không thấy shim/grub ký số"
+  first_file() { local f; for f; do [ -f "$f" ] && { echo "$f"; return 0; }; done; return 1; }
+  shim=$(first_file "$bootfiles"/usr/lib/shim/shimx64.efi.signed.latest "$bootfiles"/usr/lib/shim/shimx64.efi.signed) \
+    || die "Không thấy shim ký số: $(find "$bootfiles" -name '*.efi*' | tr '\n' ' ')"
+  grubefi=$(first_file "$bootfiles"/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed) \
+    || die "Không thấy GRUB ký số: $(find "$bootfiles" -name '*.efi*' | tr '\n' ' ')"
+  mm=$(first_file "$bootfiles"/usr/lib/shim/mmx64.efi.signed "$bootfiles"/usr/lib/shim/mmx64.efi) || mm=""
+  log "shim: ${shim##*/}, grub: ${grubefi##*/}, mok: ${mm##*/}"
   cp "$shim" "$IMAGE/EFI/boot/bootx64.efi"
   cp "$grubefi" "$IMAGE/EFI/boot/grubx64.efi"
   [ -n "$mm" ] && cp "$mm" "$IMAGE/EFI/boot/mmx64.efi"
@@ -309,6 +324,10 @@ EOF
     -o "$IMAGE/boot/grub/i386-pc/eltorito.img" \
     biosdisk iso9660 part_msdos part_gpt search search_fs_file normal configfile
 
+  # md5sum.txt (kiểm tra toàn vẹn thủ công: cd /cdrom && md5sum -c md5sum.txt)
+  (cd "$IMAGE" && find . -type f ! -name md5sum.txt ! -name boot.catalog ! -name eltorito.img -print0 \
+    | sort -z | xargs -0 md5sum > md5sum.txt)
+
   # --- Đóng gói ISO hybrid (USB + DVD, BIOS + UEFI) giống cách Ubuntu làm
   mkdir -p "$OUT_DIR"
   local iso="$OUT_DIR/$DISTRO_ID-$DISTRO_VERSION-$ARCH.iso"
@@ -328,6 +347,7 @@ EOF
   (cd "$OUT_DIR" && sha256sum "$(basename "$iso")" > "$(basename "$iso").sha256")
   cp "$IMAGE/casper/filesystem.manifest" "$OUT_DIR/$DISTRO_ID-$DISTRO_VERSION-$ARCH.manifest"
   [ -f "$CHROOT/usr/share/xpath/versions.txt" ] && cp "$CHROOT/usr/share/xpath/versions.txt" "$OUT_DIR/$DISTRO_ID-$DISTRO_VERSION-versions.txt"
+  make_ventoy_kit "$(basename "$iso")"
   ok "ISO: $iso ($(du -h "$iso" | cut -f1))"
 }
 

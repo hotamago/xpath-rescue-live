@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tạo sẵn người dùng live + cài các công cụ cấp người dùng bằng installer
-# chính chủ: oh-my-zsh, nvm/node, uv, Zed, Claude Code, Codex, Antigravity, omp.
+# chính chủ (tải script ra file rồi chạy; xoá bản cũ để chạy lại stage được): oh-my-zsh, nvm/node, uv, Zed, Claude Code, Codex, Antigravity, omp.
 # Home nằm sẵn trong squashfs nên khi boot không phải copy gì (khởi động nhanh).
 . /xpath-src/chroot/lib.sh
 step "Người dùng $LIVE_USER"
@@ -44,9 +44,9 @@ as_user 'curl -fsSL https://zed.dev/install.sh | sh >/dev/null'
 
 for cli in $AI_CLIS; do
   case "$cli" in
-    claude) step "Claude Code";  as_user 'curl -fsSL https://claude.ai/install.sh | bash' ;;
-    agy)    step "Antigravity CLI (agy)"; as_user 'curl -fsSL https://antigravity.google/cli/install.sh | bash' ;;
-    omp)    step "oh-my-pi (omp)"; as_user 'curl -fsSL https://omp.sh/install | sh' ;;
+    claude) step "Claude Code";  as_user 'rm -f ~/.local/bin/claude; curl -fsSL https://claude.ai/install.sh -o /tmp/i-claude.sh && bash /tmp/i-claude.sh; rc=$?; rm -f /tmp/i-claude.sh; exit $rc' ;;
+    agy)    step "Antigravity CLI (agy)"; as_user 'rm -f ~/.local/bin/agy; curl -fsSL https://antigravity.google/cli/install.sh -o /tmp/i-agy.sh && bash /tmp/i-agy.sh; rc=$?; rm -f /tmp/i-agy.sh; exit $rc' ;;
+    omp)    step "oh-my-pi (omp)"; as_user 'curl -fsSL https://omp.sh/install -o /tmp/i-omp.sh && sh /tmp/i-omp.sh; rc=$?; rm -f /tmp/i-omp.sh; exit $rc' ;;
     codex)  : ;;  # đã cài qua npm ở trên
     *) warn "Không biết cách cài CLI: $cli" ;;
   esac

@@ -28,7 +28,7 @@ gv_list() {
   (IFS=,; echo "[${out[*]}]") | sed "s/','/', '/g"
 }
 
-favorites=$(gv_list 'zen.desktop|firefox.desktop|google-chrome.desktop''org.gnome.Nautilus.desktop' 'org.gnome.Ptyxis.desktop' \
+favorites=$(gv_list 'zen.desktop|firefox.desktop|google-chrome.desktop' 'org.gnome.Nautilus.desktop' 'org.gnome.Ptyxis.desktop' \
   'dev.zed.Zed.desktop|zed.desktop' 'gparted.desktop|*GParted*.desktop' 'org.gnome.DiskUtility.desktop' \
   'net.nokyan.Resources.desktop' '*sniffnet*.desktop' 'rustdesk.desktop' '*localsend*.desktop' \
   'org.telegram.desktop.desktop' 'xpath-ventoy.desktop' 'org.gnome.Settings.desktop')
@@ -38,13 +38,36 @@ while read -r e; do
   uuid=${e#\?}; uuid=${uuid%% *}
   [ -d "/usr/share/gnome-shell/extensions/$uuid" ] && ext_enabled+=("'$uuid'")
 done < <(read_list "$SRC/config/gnome-extensions.list")
+# Extension có sẵn trong gói / overlay
+for uuid in user-theme@gnome-shell-extensions.gcampax.github.com tiling-assistant@ubuntu.com \
+            ubuntu-appindicators@ubuntu.com web-search-provider@ubuntu.com \
+            dash-iconsize-fix@hotamago xpath-ssh@hotamago; do
+  [ -d "/usr/share/gnome-shell/extensions/$uuid" ] && ext_enabled+=("'$uuid'")
+done
 extensions="[$(IFS=,; echo "${ext_enabled[*]}" | sed "s/','/', '/g")]"
+have_ext() { [ -d "/usr/share/gnome-shell/extensions/$1" ]; }
+
+# Phiên "ubuntu" ép bật vài extension -> tắt bằng disabled-extensions.
+# Ubuntu Dock chỉ tắt khi đã có dash2dock-lite thay thế.
+ext_disabled=("'ding@rastersoft.com'" "'snapd-prompting@canonical.com'" "'snapd-search-provider@canonical.com'")
+have_ext dash2dock-lite@icedman.github.com && ext_disabled+=("'ubuntu-dock@ubuntu.com'")
+disabled="[$(IFS=,; echo "${ext_disabled[*]}" | sed "s/','/', '/g")]"
+
+# Thanh trên: [logo] [1 +] [giờ] ...... [Vitals] ...... [clipboard][vi][⚙]
+left="'Space Bar', 'activities', 'dateMenu'"
+have_ext logomenu@aryan_k && left="'LogoMenu', $left"
 
 cat > /etc/dconf/db/local.d/01-xpath-generated <<EOF
 # Sinh tự động bởi 60-gnome.sh
 [org/gnome/shell]
 favorite-apps=$favorites
 enabled-extensions=$extensions
+disabled-extensions=$disabled
+
+[org/gnome/shell/extensions/top-bar-organizer]
+left-box-order=[$left]
+center-box-order=['vitalsMenu']
+right-box-order=['clipboardIndicator', 'screenRecording', 'screenSharing', 'dwellClick', 'a11y', 'keyboard', 'quickSettings']
 
 [org/gnome/desktop/app-folders]
 folder-children=['xpath-disk', 'xpath-net', 'xpath-sys', 'xpath-dev', 'Utilities']
@@ -81,6 +104,7 @@ EOF
 
 log "favorite-apps = $favorites"
 log "enabled-extensions = $extensions"
+log "disabled-extensions = $disabled"
 dconf update
 
 # Ảnh đại diện + phiên mặc định cho người dùng live

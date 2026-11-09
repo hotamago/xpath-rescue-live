@@ -1,0 +1,22 @@
+#!/bin/bash
+# XPath Rescue — phần chạy quyền root của xpath-ssh (gọi qua pkexec, xem
+# /usr/share/polkit-1/actions/org.xpath.ssh.policy). Chỉ nhận đúng 2 lệnh.
+set -u
+case "${1:-}" in
+  on)
+    # Host key riêng cho từng lần boot/máy (bị xoá lúc build)
+    ls /etc/ssh/ssh_host_*_key >/dev/null 2>&1 || ssh-keygen -A >/dev/null
+    systemctl start ssh.service
+    ;;
+  off)
+    systemctl stop ssh.socket ssh.service 2>/dev/null
+    # Đóng luôn các phiên đang mở (stop service không giết phiên con)
+    pkill -TERM -x sshd-session 2>/dev/null
+    pkill -TERM -f '^sshd: [^ ]+@' 2>/dev/null
+    exit 0
+    ;;
+  *)
+    echo "dùng: ssh-helper on|off" >&2
+    exit 2
+    ;;
+esac

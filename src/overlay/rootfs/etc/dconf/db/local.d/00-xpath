@@ -10,9 +10,12 @@ gtk-theme='@GTK_THEME@'
 icon-theme='@ICON_THEME@'
 accent-color='@ACCENT_COLOR@'
 cursor-theme='Yaru'
-font-name='Ubuntu Sans 11'
-document-font-name='Ubuntu Sans 11'
-monospace-font-name='JetBrainsMono Nerd Font 11'
+font-name='@UI_FONT@'
+document-font-name='@UI_FONT@'
+monospace-font-name='@MONO_FONT@'
+font-antialiasing='rgba'
+font-hinting='slight'
+font-rgba-order='rgb'
 clock-format='24h'
 clock-show-date=true
 clock-show-weekday=true
@@ -21,6 +24,7 @@ enable-hot-corners=false
 
 [org/gnome/desktop/wm/preferences]
 button-layout='appmenu:minimize,maximize,close'
+titlebar-font='@TITLE_FONT@'
 
 [org/gnome/desktop/background]
 picture-uri='file:///usr/share/backgrounds/xpath/xpath-peak.jpg'
@@ -53,11 +57,15 @@ per-window=false
 tap-to-click=true
 two-finger-scrolling-enabled=true
 
+# Ghép cửa sổ do Tiling Assistant đảm nhiệm
 [org/gnome/mutter]
 dynamic-workspaces=true
-edge-tiling=true
+edge-tiling=false
 center-new-windows=true
-experimental-features=['scale-monitor-framebuffer', 'xwayland-native-scaling']
+
+[org/gnome/mutter/keybindings]
+toggle-tiled-left=@as []
+toggle-tiled-right=@as []
 
 [org/gnome/desktop/privacy]
 report-technical-problems=false
@@ -89,9 +97,34 @@ sort-directories-first=true
 [org/gnome/shell]
 welcome-dialog-last-shown-version='999'
 disable-user-extensions=false
-disabled-extensions=['ding@rastersoft.com']
 
-# ---- Dock kiểu macOS: dưới đáy, ở giữa, tự ẩn khi bị cửa sổ che -----------------
+# ---- Dock kiểu macOS: dash2dock-lite (theo cấu hình máy gốc) --------------------
+[org/gnome/shell/extensions/dash2dock-lite]
+animation-bounce-height=0.71999999999999997
+animation-magnify=0.32000000000000001
+animation-rise=0.25
+animation-spread=0.72999999999999998
+autohide-dash=false
+autohide-speed=0.5
+border-radius=5.6852791878172591
+dock-padding=0.0
+downloads-icon=true
+edge-distance=-0.011111111111111072
+icon-border-radius=3.0
+icon-size=0.10912698412698413
+icon-spacing=0.26160337552742619
+items-pullout-angle=0.5
+lamp-app-animation=true
+mounted-icon=true
+open-app-animation=true
+pressure-sense=false
+pressure-sense-sensitivity=0.40000000000000002
+running-indicator-style=1
+scroll-sensitivity=0.40000000000000002
+shrink-icons=true
+trash-icon=true
+
+# Ubuntu Dock — chỉ dùng khi không tải được dash2dock-lite
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='BOTTOM'
 extend-height=false
@@ -114,22 +147,13 @@ scroll-action='cycle-windows'
 multi-monitor=true
 hot-keys=true
 
-# ---- Thanh trên: [logo] [1 +] [giờ] ...... [CPU RAM °C] ...... [tray][vi][⚙] ----
-[org/gnome/shell/extensions/just-perfection]
-clock-menu-position=2
-clock-menu-position-offset=20
-startup-status=0
-workspace-popup=false
-animation=4
-world-clock=false
-weather=false
-window-demands-attention-focus=true
-support-notifier-type=0
-accessibility-menu=false
-
+# ---- Thanh trên (thứ tự do top-bar-organizer, xem 01-xpath-generated) --------
 [org/gnome/shell/extensions/vitals]
-hot-sensors=['_processor_usage_', '_memory_usage_', '__temperature_max__', '_system_load_1m_', '__network-rx_max__']
+hot-sensors=['_memory_usage_', '_memory_allocated_', '__temperature_avg__', '_processor_usage_', '_system_load_1m_', '_battery_power_rate_']
 position-in-panel=1
+icon-style=1
+show-battery=true
+battery-slot=1
 fixed-widths=true
 use-higher-precision=false
 monitor-cmd='resources'
@@ -151,9 +175,59 @@ show-power-options=false
 smart-workspace-names=false
 show-empty-workspaces=true
 
+[org/gnome/shell/extensions/space-bar/appearance]
+application-styles='.space-bar {\n  -natural-hpadding: 12px;\n}\n\n.space-bar-workspace-label.active {\n  margin: 0 4px;\n  background-color: rgba(255,255,255,0.3);\n  color: rgba(255,255,255,1);\n  border-color: rgba(0,0,0,0);\n  font-weight: 700;\n  border-radius: 4px;\n  border-width: 0px;\n  padding: 3px 8px;\n}\n\n.space-bar-workspace-label.inactive {\n  margin: 0 4px;\n  background-color: rgba(0,0,0,0);\n  color: rgba(255,255,255,1);\n  border-color: rgba(0,0,0,0);\n  font-weight: 700;\n  border-radius: 4px;\n  border-width: 0px;\n  padding: 3px 8px;\n}\n\n.space-bar-workspace-label.inactive.empty {\n  margin: 0 4px;\n  background-color: rgba(0,0,0,0);\n  color: rgba(255,255,255,0.5);\n  border-color: rgba(0,0,0,0);\n  font-weight: 700;\n  border-radius: 4px;\n  border-width: 0px;\n  padding: 3px 8px;\n}'
+
 [org/gnome/shell/extensions/clipboard-indicator]
 history-size=50
 display-mode=0
+toggle-menu=['<Super>c']
+
+[org/gnome/shell/extensions/caffeine]
+toggle-shortcut=['<Alt><Super>c']
+indicator-position-max=2
+
+[org/gnome/shell/extensions/blur-my-shell]
+pipelines={'pipeline_default': {'name': <'Default'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_000000000000'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>]>}, 'pipeline_migrated_dynamic_blur': {'name': <'Migrated dynamic blur'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_migrated_dynamic_blur'>, 'params': <{'unscaled_radius': <60>, 'brightness': <0.59999999999999998>}>}>]>}, 'pipeline_liquid_glass': {'name': <'Liquid Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_liquid_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'refraction'>, 'id': <'effect_liquid_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_liquid_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_vapor_glass': {'name': <'Vapor Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_vapor_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'wave'>, 'id': <'effect_vapor_glass_wave'>, 'params': <@a{sv} {}>}>, <{'type': <'refraction'>, 'id': <'effect_vapor_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_vapor_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_classic_light_background': {'name': <'Classic Light Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.25)>, 'blend_mode': <17>}>}>]>}, 'pipeline_classic_dark_background': {'name': <'Classic Dark Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_dark_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_dark_color'>, 'params': <{'color': <(0.40000000000000002, 0.40000000000000002, 0.40000000000000002, 0.34999999999999998)>, 'blend_mode': <17>}>}>]>}}
+settings-version=8
+
+[org/gnome/shell/extensions/blur-my-shell/panel]
+corner-radius=0
+pipeline='pipeline_default'
+
+[org/gnome/shell/extensions/blur-my-shell/overview]
+pipeline='pipeline_default'
+
+[org/gnome/shell/extensions/blur-my-shell/appfolder]
+pipeline='pipeline_migrated_dynamic_blur'
+
+[org/gnome/shell/extensions/blur-my-shell/applications]
+pipeline='pipeline_default'
+
+[org/gnome/shell/extensions/blur-my-shell/lockscreen]
+pipeline='pipeline_default'
+
+[org/gnome/shell/extensions/blur-my-shell/screenshot]
+pipeline='pipeline_default'
+
+[org/gnome/shell/extensions/blur-my-shell/window-list]
+pipeline='pipeline_migrated_dynamic_blur'
+
+[org/gnome/shell/extensions/blur-my-shell/dash-to-dock]
+blur=true
+pipeline='pipeline_default'
+static-blur=true
+style-dash-to-dock=0
+
+[org/gnome/shell/extensions/tiling-assistant]
+focus-hint-color='rgb(145,65,172)'
+tiling-popup-all-workspace=true
+
+[org/gnome/shell/extensions/appindicator]
+compact-mode-enabled=true
+icon-opacity=240
+legacy-tray-enabled=true
+tray-pos='right'
 
 # ---- Terminal Ptyxis ---------------------------------------------------------
 [org/gnome/Ptyxis]

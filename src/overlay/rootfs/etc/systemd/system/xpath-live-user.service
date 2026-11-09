@@ -1,8 +1,8 @@
 [Unit]
-Description=XPath Rescue: thiết lập người dùng live (mật khẩu, sudo)
+Description=XPath Rescue: thiết lập người dùng live (mật khẩu, sudo, SSH host key)
 DefaultDependencies=no
 After=local-fs.target systemd-sysusers.service
-Before=display-manager.service gdm.service systemd-user-sessions.service
+Before=display-manager.service gdm.service systemd-user-sessions.service ssh.service ssh.socket
 ConditionPathExists=/etc/xpath/xpath.conf
 
 [Service]
