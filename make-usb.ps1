@@ -20,6 +20,7 @@
   .\make-usb.ps1 -List                                   # liệt kê USB đang cắm
   .\make-usb.ps1 -Disk 3 -ExpectModel KIOXIA             # USB cứu hộ (hỏi xác nhận)
   .\make-usb.ps1 -Disk 3 -Update                         # chỉ thay ISO XPath mới + cập nhật Ventoy, giữ dữ liệu
+  .\make-usb.ps1 -Disk 3 -Update -ResetPersistence       # như trên + tạo lại file persistence (sạch)
   .\make-usb.ps1 -Mode Storage -Disk 4 -Label XPATH_STORE
 #>
 param(
@@ -37,6 +38,7 @@ param(
     [string]$Label,
     [string]$LogFile,
     [switch]$Yes,
+    [switch]$ResetPersistence,  # xoá + tạo lại xpath-persistence.dat (nên dùng khi đổi ISO)
     [switch]$AllowNonUsb      # chỉ để thử trên ổ ảo VHD (test-usb-vhd.ps1)
 )
 $ErrorActionPreference = "Stop"
@@ -307,7 +309,13 @@ Get-ChildItem "$V\XPath\xpath-rescue-*.iso" -ErrorAction SilentlyContinue | Wher
 Copy-Verified $xpath "$V\XPath"
 if ($win) { Copy-Verified $win "$V\Windows" }
 if ($ubu) { Copy-Verified $ubu "$V\Linux" }
-if ($PersistenceGB -gt 0) { New-Persistence "$V\XPath\xpath-persistence.dat" $PersistenceGB }
+$pdat = "$V\XPath\xpath-persistence.dat"
+if ($ResetPersistence -and (Test-Path $pdat)) { Remove-Item $pdat -Force; Ok "Xoá persistence cũ" }
+elseif ($Update -and (Test-Path $pdat)) {
+    Warn "Giữ persistence cũ: thay đổi hệ thống (/etc, gói apt) từ ISO trước sẽ đè lên ISO mới."
+    Warn "Gặp lỗi lạ sau khi cập nhật thì chạy lại với -ResetPersistence (mất dữ liệu đã lưu)."
+}
+if ($PersistenceGB -gt 0) { New-Persistence $pdat $PersistenceGB }
 Write-VentoyJson $V $xname
 
 $vol = Get-Volume -DriveLetter $V.TrimEnd(":")

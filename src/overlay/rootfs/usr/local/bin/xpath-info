@@ -12,7 +12,15 @@ if [ -d /sys/firmware/efi ]; then
 else
   row "Boot" "Legacy BIOS"
 fi
-if grep -qw persistent /proc/cmdline; then mode="persistent (lưu thay đổi)"; else mode="live (mất thay đổi khi tắt)"; fi
+# Persistent: tham số "persistent", hoặc boot qua Ventoy có file persistence (Ventoy tự gắn
+# thiết bị nhãn casper-rw, không thêm tham số)
+if grep -qw persistent /proc/cmdline; then
+  mode="persistent (lưu thay đổi)"
+elif [ -e /dev/mapper/ventoy ] && [ -e /dev/disk/by-label/casper-rw ]; then
+  mode="persistent qua Ventoy (lưu thay đổi)"
+else
+  mode="live (mất thay đổi khi tắt)"
+fi
 grep -qw toram /proc/cmdline && mode="$mode, chạy từ RAM"
 row "Chế độ" "$mode"
 row "RAM" "$(free -h | awk '/^Mem:/ {print $3 " / " $2 " dùng"}'), zram: $(swapon --show=NAME,SIZE --noheadings 2>/dev/null | tr '\n' ' ')"

@@ -22,6 +22,7 @@ cài thêm gói, file trong home…) được giữ lại. Muốn tự tạo tr�
 .\make-usb.ps1 -List                              # xem USB đang cắm (số Disk, model, dung lượng)
 .\make-usb.ps1 -Disk 3 -ExpectModel KIOXIA        # tạo USB cứu hộ (XOÁ USB, hỏi gõ "XOA 3")
 .\make-usb.ps1 -Disk 3 -Update                    # build ISO mới xong: thay ISO XPath + cập nhật Ventoy, giữ mọi thứ khác
+.\make-usb.ps1 -Disk 3 -Update -ResetPersistence  # như trên + tạo lại persistence sạch (khuyên dùng khi ISO đổi nhiều)
 .\make-usb.ps1 -Mode Storage -Disk 4              # USB lưu trữ thuần: một phân vùng exFAT
 ```
 

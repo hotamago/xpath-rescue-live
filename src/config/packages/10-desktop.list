@@ -18,6 +18,8 @@ xdg-utils
 gnome-keyring
 libpam-gnome-keyring
 policykit-desktop-privileges
+# Ưu tiên realtime cho PipeWire (tránh rè/ngắt tiếng) và luồng KMS của mutter (chuột mượt)
+rtkit
 gvfs-backends
 gvfs-fuse
 libspa-0.2-bluetooth

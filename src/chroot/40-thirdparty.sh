@@ -64,9 +64,46 @@ if [ "$BROWSER" = zen ]; then
   "policies": {
     "DisableAppUpdate": true,
     "DisableTelemetry": true,
-    "DontCheckDefaultBrowser": true
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "UserMessaging": {
+      "WhatsNew": false,
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "UrlbarInterventions": false,
+      "SkipOnboarding": true,
+      "MoreFromMozilla": false,
+      "Locked": false
+    }
   }
 }
+EOF
+  # Mặc định cho mọi profile: bỏ màn hình chào / cài đặt lần đầu, mở là dùng ngay
+  # (defaultPref — người dùng vẫn đổi được trong Settings). Phải nằm trong
+  # browser/defaults/preferences: thư mục này nạp SAU omni.ja (vốn đặt zen.welcome-screen.seen
+  # = false); để ở /opt/zen/defaults/pref thì bị omni.ja ghi đè.
+  rm -f /opt/zen/defaults/pref/xpath.js
+  install -d /opt/zen/browser/defaults/preferences
+  cat > /opt/zen/browser/defaults/preferences/xpath.js <<'EOF'
+// XPath Rescue: Zen mở là dùng, không hỏi gì
+pref("zen.welcome-screen.seen", true);
+pref("zen.updates.show-update-notification", false);
+pref("browser.shell.checkDefaultBrowser", false);
+pref("browser.shell.didSkipDefaultBrowserCheckOnFirstRun", true);
+pref("browser.aboutwelcome.enabled", false);
+pref("trailhead.firstrun.didSeeAboutWelcome", true);
+pref("browser.startup.homepage_override.mstone", "ignore");
+pref("startup.homepage_welcome_url", "");
+pref("startup.homepage_welcome_url.additional", "");
+pref("browser.disableResetPrompt", true);
+pref("browser.uitour.enabled", false);
+pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+pref("browser.newtabpage.activity-stream.showSponsored", false);
+pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
+pref("browser.tabs.warnOnClose", false);
+pref("intl.accept_languages", "vi-VN, vi, en-US, en");
 EOF
   ln -sf /opt/zen/zen /usr/local/bin/zen
   for sz in 16 32 48 64 128; do

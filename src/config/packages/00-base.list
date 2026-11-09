@@ -32,6 +32,11 @@ lsscsi
 mesa-utils
 mesa-vulkan-drivers
 libgl1-mesa-dri
+# Âm thanh laptop Intel đời 10+ (SOF): thiếu là "no soundcards found"
+firmware-sof-signed
+alsa-ucm-conf
+# Điện thoại Android (MTP) — udev gọi mtp-probe
+libmtp-runtime
 ?thermald
 memtest86+
 efibootmgr
@@ -39,6 +44,10 @@ mokutil
 
 # Mạng cơ bản
 network-manager
+# DNS: /etc/resolv.conf trỏ vào stub 127.0.0.53 của resolved — thiếu gói này là mất DNS
+# (Ubuntu 26.04 tách resolved khỏi systemd; ubuntu-desktop kéo vào, ta không cài meta đó)
+systemd-resolved
+libnss-resolve
 wpasupplicant
 iw
 rfkill

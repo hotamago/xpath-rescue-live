@@ -86,6 +86,13 @@ systemctl mask packagekit.service packagekit-offline-update.service >/dev/null 2
 # casper-md5check đọc lại toàn bộ ISO mỗi lần boot (chậm trên USB) -> tắt; muốn kiểm tra
 # thủ công: cd /cdrom && md5sum -c md5sum.txt
 systemctl mask casper-md5check.service >/dev/null 2>&1 || true
+
+# update-notifier (báo cập nhật / bản Ubuntu mới / livepatch / crash): vô nghĩa trên USB live,
+# chỉ tốn RAM và bật thông báo -> tắt autostart + các path unit của user
+rm -f /etc/xdg/autostart/update-notifier.desktop
+for u in update-notifier-crash.path update-notifier-release.path update-notifier-livepatch.path; do
+  systemctl --global mask "$u" >/dev/null 2>&1 || true
+done
 # Chỉ mục file (localsearch/tracker) rất nặng CPU trên phiên live → tắt
 for u in localsearch-3.service tracker-miner-fs-3.service; do
   systemctl --global mask "$u" >/dev/null 2>&1 || true

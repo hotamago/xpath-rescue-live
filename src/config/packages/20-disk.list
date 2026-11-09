@@ -30,6 +30,8 @@ nvme-cli
 hdparm
 sdparm
 f3
+# Ghi ISO ra USB / format USB kiểu Rufus (Linux Mint, ~1 MB)
+mintstick
 ?usbview
 
 # Cứu dữ liệu & điều tra

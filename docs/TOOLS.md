@@ -9,6 +9,7 @@ bảng tra nhanh. (R) = viết bằng Rust.
 | Công cụ | Dùng để |
 |---|---|
 | GParted, GNOME Disks | phân vùng, format, tạo/ghi ảnh đĩa (GUI) |
+| **mintstick** (USB Image Writer / USB Stick Formatter) | ghi ISO ra USB, format USB — đơn giản như Rufus |
 | fdisk, gdisk, parted | phân vùng dòng lệnh (MBR/GPT) |
 | ntfs-3g + ntfs3, exfatprogs, dosfstools, btrfs-progs, xfsprogs, f2fs-tools, jfsutils, hfsprogs, nilfs-tools, zfsutils | hệ thống tệp |
 | lvm2, mdadm, cryptsetup, **dislocker** | LVM, RAID (không tự ráp), LUKS, **BitLocker** |
@@ -49,6 +50,8 @@ sbsigntool, efitools, fwupd (cập nhật firmware), flashrom, Memtest86+ (menu 
 | Công cụ | Dùng để |
 |---|---|
 | NetworkManager (nmcli/nmtui), iw, wavemon, ethtool | kết nối, Wi-Fi, card mạng |
+| ppp, usb-modeswitch, ModemManager | quay PPPoE thẳng vào modem quang, USB 3G/4G (Dcom) |
+| picocom | console cổng serial (cáp USB-serial) của router/switch |
 | **gping** (R), **trippy** (R), mtr, traceroute, dig, whois | ping/traceroute trực quan, DNS |
 | nmap, arp-scan, ncat, socat, netcat | quét thiết bị, cổng |
 | tcpdump, tshark, termshark, Wireshark, **Sniffnet** (R) | bắt & phân tích gói |

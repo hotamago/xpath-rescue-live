@@ -161,6 +161,12 @@ class SshIndicator extends SystemIndicator {
         this._stateKey = key;
 
         const sec = this._toggle.section;
+        // Bỏ trạng thái "đang trỏ chuột" trước khi huỷ item: nếu không, menu cha giữ tham
+        // chiếu _activeMenuItem tới item đã huỷ -> "has been already disposed" khi rê chuột tiếp
+        for (const item of sec._getMenuItems()) {
+            if (item.active)
+                item.active = false;
+        }
         sec.removeAll();
         if (!st.active) {
             sec.addMenuItem(infoItem('SSH đang tắt (mặc định, để an toàn).'));

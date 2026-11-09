@@ -12,7 +12,11 @@ export default class DashIconSizeFix extends Extension {
             } catch (e) {
                 // Icon was mid-reload (e.g. after an icon-cache update from apt);
                 // retry shortly instead of throwing inside the redraw queue.
-                console.warn(`[dash-iconsize-fix] ${e}`);
+                // Lỗi này lặp lại liên tục khi icon đang nạp lại -> chỉ ghi log lần đầu
+                if (!this._iconSizeFixWarned) {
+                    this._iconSizeFixWarned = true;
+                    console.warn(`[dash-iconsize-fix] ${e} (bỏ qua các lần sau)`);
+                }
                 if (!this._iconSizeFixRetry) {
                     this._iconSizeFixRetry = setTimeout(() => {
                         this._iconSizeFixRetry = 0;

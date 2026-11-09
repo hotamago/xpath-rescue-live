@@ -44,7 +44,10 @@ as_user 'curl -fsSL https://zed.dev/install.sh | sh >/dev/null'
 
 for cli in $AI_CLIS; do
   case "$cli" in
-    claude) step "Claude Code";  as_user 'rm -f ~/.local/bin/claude; curl -fsSL https://claude.ai/install.sh -o /tmp/i-claude.sh && bash /tmp/i-claude.sh; rc=$?; rm -f /tmp/i-claude.sh; exit $rc' ;;
+    # Installer giữ mọi bản cũ trong ~/.local/share/claude/versions (~340 MB/bản) -> mỗi lần
+    # build lại phình ISO; xoá trước khi cài, cài xong chỉ giữ bản mà ~/.local/bin/claude trỏ tới
+    claude) step "Claude Code";  as_user 'rm -rf ~/.local/bin/claude ~/.local/share/claude/versions; curl -fsSL https://claude.ai/install.sh -o /tmp/i-claude.sh && bash /tmp/i-claude.sh; rc=$?; rm -f /tmp/i-claude.sh
+      cur=$(readlink -f ~/.local/bin/claude); for v in ~/.local/share/claude/versions/*; do [ "$v" = "$cur" ] || rm -rf "$v"; done; exit $rc' ;;
     agy)    step "Antigravity CLI (agy)"; as_user 'rm -f ~/.local/bin/agy; curl -fsSL https://antigravity.google/cli/install.sh -o /tmp/i-agy.sh && bash /tmp/i-agy.sh; rc=$?; rm -f /tmp/i-agy.sh; exit $rc' ;;
     omp)    step "oh-my-pi (omp)"; as_user 'curl -fsSL https://omp.sh/install -o /tmp/i-omp.sh && sh /tmp/i-omp.sh; rc=$?; rm -f /tmp/i-omp.sh; exit $rc' ;;
     codex)  : ;;  # đã cài qua npm ở trên
@@ -60,6 +63,19 @@ for f in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .omp/agent/AGENTS.
   install -D -m 644 "$OVERLAY/rootfs/usr/share/xpath/AI-CONTEXT.md" "$UHOME/$f"
 done
 as_user 'mkdir -p ~/Desktop ~/Documents ~/Downloads ~/Pictures ~/Projects ~/.local/state/xpath'
+# Keyring "login" không mật khẩu (dạng text): autologin không mở khoá được keyring có mật
+# khẩu nên app (Wi-Fi, Zed, Telegram…) sẽ bật hộp thoại "tạo keyring mới". USB cứu hộ: không hỏi.
+install -d -m 700 "$UHOME/.local/share/keyrings"
+cat > "$UHOME/.local/share/keyrings/login.keyring" <<'EOF'
+[keyring]
+display-name=login
+ctime=0
+mtime=0
+lock-on-idle=false
+lock-after=false
+EOF
+printf 'login' > "$UHOME/.local/share/keyrings/default"
+chmod 600 "$UHOME/.local/share/keyrings/login.keyring" "$UHOME/.local/share/keyrings/default"
 # Dọn cache tải về của các installer
 rm -rf "$UHOME"/.cache/* "$UHOME"/.claude/downloads "$UHOME"/.npm/_cacache "$UHOME"/.cache/antigravity/staging
 chown -R "$LIVE_USER:$LIVE_USER" "$UHOME"

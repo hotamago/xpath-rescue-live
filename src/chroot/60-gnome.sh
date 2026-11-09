@@ -74,7 +74,8 @@ folder-children=['xpath-disk', 'xpath-net', 'xpath-sys', 'xpath-dev', 'Utilities
 
 [org/gnome/desktop/app-folders/folders/xpath-disk]
 name='Ổ đĩa & Dữ liệu'
-apps=$(gv_list 'gparted.desktop|*GParted*.desktop' 'org.gnome.DiskUtility.desktop' 'org.gnome.baobab.desktop' \
+apps=$(gv_list 'gparted.desktop|*GParted*.desktop' 'org.gnome.DiskUtility.desktop' 'mintstick.desktop' \
+  'mintstick-format.desktop' 'org.gnome.baobab.desktop' \
   '*gsmartcontrol*.desktop' '*ddrescueview*.desktop' '*timeshift*.desktop' 'xpath-ventoy.desktop' \
   '*clamtk*.desktop' '*boot-repair*.desktop' 'xpath-photorec.desktop')
 

@@ -53,4 +53,9 @@ remmina
 remmina-plugin-rdp
 remmina-plugin-vnc
 wireguard-tools
+# Quay số PPPoE thẳng vào modem quang (NetworkManager cần ppp), USB 3G/4G (Dcom),
+# console cổng serial của router/switch
+ppp
+usb-modeswitch
+picocom
 openvpn
