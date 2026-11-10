@@ -29,7 +29,15 @@ cài thêm gói, file trong home…) được giữ lại. Muốn tự tạo tr�
 Script tự xin quyền admin, chỉ nhận ổ **USB** (không bao giờ đụng ổ hệ thống), tải Ventoy mới
 nhất (kiểm tra SHA256), chép ISO rồi **kiểm tra SHA256 sau khi chép**. Tuỳ chọn: `-DataGB 16`,
 `-PersistenceGB 8`, `-IsoDir "D:\Setup\ISO Usbboot"`, `-WindowsIso`, `-UbuntuIso`.
-Persistence được tạo bằng WSL (`mkfs.ext4`).
+Persistence được tạo bằng WSL (`mkfs.ext4` không journal, inode table khởi tạo sẵn — USB rẻ ghi
+ngẫu nhiên rất chậm, journal làm app đứng hình). Nên tắt máy đàng hoàng; persistence hỏng thì
+`-Update -ResetPersistence`.
+
+**Tốc độ:** Ventoy luôn gắn persistence, kể cả khi chọn "Chạy từ RAM" → mọi thay đổi vẫn ghi
+xuống USB. Vì vậy mục **"Chạy từ RAM — nhanh nhất, không lưu thay đổi"** thêm `nopersistent`:
+toàn bộ hệ thống nằm trên RAM, không ghi gì xuống USB (rút USB ra được). Cần máy ≥ 8 GB RAM
+(riêng ISO đã chiếm ~3,5 GB; VM 4 GB bị treo khi thử). Muốn giữ thay đổi thì
+chọn mục Live mặc định (persistence); `~/.cache` luôn nằm trên RAM để đỡ ghi USB.
 
 Bố cục USB cứu hộ:
 

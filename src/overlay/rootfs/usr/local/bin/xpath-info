@@ -14,7 +14,9 @@ else
 fi
 # Persistent: tham số "persistent", hoặc boot qua Ventoy có file persistence (Ventoy tự gắn
 # thiết bị nhãn casper-rw, không thêm tham số)
-if grep -qw persistent /proc/cmdline; then
+if grep -qw nopersistent /proc/cmdline; then
+  mode="live (mất thay đổi khi tắt)"
+elif grep -qw persistent /proc/cmdline; then
   mode="persistent (lưu thay đổi)"
 elif [ -e /dev/mapper/ventoy ] && [ -e /dev/disk/by-label/casper-rw ]; then
   mode="persistent qua Ventoy (lưu thay đổi)"

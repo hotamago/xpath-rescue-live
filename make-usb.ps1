@@ -220,7 +220,11 @@ function Copy-Verified([string]$src, [string]$dstDir) {
 function New-Persistence([string]$dst, [int]$gb) {
     if (Test-Path $dst) { Ok "Giữ file persistence cũ: $dst"; return }
     Info "Tạo persistence ${gb} GB (ext4, nhãn casper-rw) bằng WSL"
-    $out = wsl.exe -d Ubuntu -u root -- sh -c "rm -f /tmp/xpath-persistence.dat && truncate -s ${gb}G /tmp/xpath-persistence.dat && mkfs.ext4 -q -F -L casper-rw /tmp/xpath-persistence.dat && echo OK"
+    # Tối ưu cho USB ghi chậm: không journal (jbd2 chờ commit làm app đứng hình), khởi tạo sẵn
+    # inode table (không để ext4lazyinit ghi nền lên USB ở lần boot đầu), không chừa block cho root.
+    # Đổi lại: nên tắt máy đàng hoàng; hỏng thì tạo lại bằng -ResetPersistence.
+    $mkfs = "mkfs.ext4 -q -F -L casper-rw -m 0 -O ^has_journal -E lazy_itable_init=0,lazy_journal_init=0"
+    $out = wsl.exe -d Ubuntu -u root -- sh -c "rm -f /tmp/xpath-persistence.dat && truncate -s ${gb}G /tmp/xpath-persistence.dat && $mkfs /tmp/xpath-persistence.dat && echo OK"
     if (($out -join "") -notmatch "OK") { Die "Không tạo được persistence qua WSL: $out" }
     $src = "\\wsl.localhost\Ubuntu\tmp\xpath-persistence.dat"
     $t0 = Get-Date

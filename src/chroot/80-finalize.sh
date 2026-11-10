@@ -65,6 +65,9 @@ vm.swappiness = 180
 vm.watermark_boost_factor = 0
 vm.watermark_scale_factor = 125
 vm.page-cluster = 0
+# Gom ghi đĩa lâu hơn (15 s/60 s thay vì 5 s/30 s): persistence trên USB đỡ ghi vụn
+vm.dirty_writeback_centisecs = 1500
+vm.dirty_expire_centisecs = 6000
 # Bật Magic SysRq (cứu máy treo: Alt+SysRq+REISUB)
 kernel.sysrq = 1
 EOF
@@ -93,6 +96,27 @@ rm -f /etc/xdg/autostart/update-notifier.desktop
 for u in update-notifier-crash.path update-notifier-release.path update-notifier-livepatch.path; do
   systemctl --global mask "$u" >/dev/null 2>&1 || true
 done
+# ~/.cache trên RAM: cache của Zen, thumbnail, fontconfig… không ghi xuống USB (persistence trên
+# USB rẻ ghi ngẫu nhiên rất chậm -> app đứng hình chờ đĩa). Mất khi tắt máy cũng không sao.
+cachedir="/home/$LIVE_USER/.cache"
+cacheunit=$(systemd-escape -p --suffix=mount "$cachedir")
+cat > "/etc/systemd/system/$cacheunit" <<EOF
+[Unit]
+Description=Cache người dùng trên RAM (giảm ghi USB)
+DefaultDependencies=no
+Conflicts=umount.target
+Before=local-fs.target umount.target
+
+[Mount]
+What=tmpfs
+Where=$cachedir
+Type=tmpfs
+Options=rw,nosuid,nodev,noatime,mode=0700,uid=$(id -u "$LIVE_USER"),gid=$(id -g "$LIVE_USER"),size=25%
+
+[Install]
+WantedBy=local-fs.target
+EOF
+systemctl enable "$cacheunit"
 # Chỉ mục file (localsearch/tracker) rất nặng CPU trên phiên live → tắt
 for u in localsearch-3.service tracker-miner-fs-3.service; do
   systemctl --global mask "$u" >/dev/null 2>&1 || true
