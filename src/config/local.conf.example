@@ -8,3 +8,7 @@ LIVE_USER_PASSWORD="doi-mat-khau-o-day"
 # SUDO_NOPASSWD="false"
 # INSTALL_CHROME="true"
 # SQUASHFS_LEVEL=9
+
+# Đồng bộ cấu hình Claude Code từ repo cá nhân (claude-sync):
+# CLAUDE_SYNC_REPO="https://github.com/<user>/claude-code-config.git"
+# CLAUDE_SYNC_DEVICE="xpath-rescue-usb"

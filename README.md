@@ -79,6 +79,7 @@ Log từng stage nằm trong volume (`/work/logs/<stage>.log`, xem bằng `.\bui
 | `30-tools` | công cụ cứu hộ từ repo Ubuntu (`src/config/packages/*.list`) |
 | `40-thirdparty` | Zen, gh, Tailscale, cloudflared, ibus-bamboo, Boot-Repair, RustDesk, Sniffnet, LocalSend, Telegram, Ventoy, Nerd Font, WhiteSur, GNOME extensions |
 | `50-user` | user `hotamago`: oh-my-zsh, nvm/Node, uv, Zed, Claude Code, Codex, agy, omp |
+| `55-claude-sync` | (tuỳ chọn qua `local.conf`) cài cấu hình Claude Code từ repo `claude-sync` |
 | `branding` | sinh logo/icon/theme GRUB/Plymouth từ `assets/` |
 | `60-gnome` | mặc định dconf, dock, thư mục ứng dụng, autologin |
 | `70-branding` | hình nền, Plymouth, os-release, icon |
