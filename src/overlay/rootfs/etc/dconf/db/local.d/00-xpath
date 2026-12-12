@@ -98,33 +98,36 @@ sort-directories-first=true
 welcome-dialog-last-shown-version='999'
 disable-user-extensions=false
 
-# ---- Dock kiểu macOS: dash2dock-lite (theo cấu hình máy gốc) --------------------
-[org/gnome/shell/extensions/dash2dock-lite]
-animation-bounce-height=0.71999999999999997
-animation-magnify=0.32000000000000001
-animation-rise=0.25
-animation-spread=0.72999999999999998
-autohide-dash=false
-autohide-speed=0.5
-border-radius=5.6852791878172591
-dock-padding=0.0
-downloads-icon=true
-edge-distance=-0.011111111111111072
-icon-border-radius=3.0
-icon-size=0.10912698412698413
-icon-spacing=0.26160337552742619
-items-pullout-angle=0.5
-lamp-app-animation=true
-mounted-icon=true
-open-app-animation=true
-pressure-sense=false
-pressure-sense-sensitivity=0.40000000000000002
-running-indicator-style=1
-scroll-sensitivity=0.40000000000000002
-shrink-icons=true
-trash-icon=true
+# ---- Dock kiểu macOS: Harbor Dock (cấu hình mặc định toàn cục) -----------------
+[org/gnome/shell/extensions/harbor-dock]
+apps-button-position='start'
+background-opacity=0.41999999999999998
+bounce-on-attention=true
+bounce-on-launch=true
+click-action='focus-minimize'
+corner-radius=18
+debug-logging=false
+dock-margin=0
+dock-position='bottom'
+hide-delay=400
+hide-mode='never'
+hide-overview-dash=true
+icon-size=40
+indicator-style='dots'
+intellihide-scope='all-windows'
+isolate-workspaces=false
+item-spacing=6
+magnification-scale=1.3999999999999999
+magnification-spread=2.5
+preferred-monitor=-1
+reveal-pressure=80
+scroll-action='cycle-windows'
+show-apps-button=true
+show-tooltips=true
+show-trash=true
+theme='auto'
 
-# Ubuntu Dock — chỉ dùng khi không tải được dash2dock-lite
+# Ubuntu Dock — chỉ dùng khi không cài được Harbor Dock
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='BOTTOM'
 extend-height=false

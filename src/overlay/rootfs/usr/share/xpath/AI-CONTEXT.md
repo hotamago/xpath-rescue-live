@@ -1,7 +1,7 @@
 # XPath Rescue — ngữ cảnh cho AI agent
 
 Bạn đang chạy trên **USB cứu hộ live XPath Rescue** (Ubuntu 26.04 LTS, GNOME 50,
-kernel 7.0). Người dùng: `hotamago`, có `sudo` (thường không cần mật khẩu).
+kernel 7.0). Người dùng live mặc định (xem `$USER`) có `sudo` (thường không cần mật khẩu).
 Root filesystem là overlay trong RAM: mọi thay đổi mất khi tắt máy, trừ khi
 boot ở chế độ *persistent*. Trả lời người dùng bằng **tiếng Việt**.
 
@@ -53,7 +53,7 @@ sudo mount -o ro,loop /mnt/bl/dislocker-file /mnt/win
 # Sức khoẻ ổ
 sudo smartctl -a /dev/sda ; sudo nvme smart-log /dev/nvme0
 # Ảnh ổ sắp hỏng (đích là ổ khác)
-sudo ddrescue -d -r3 /dev/sdX /media/hotamago/BACKUP/disk.img /media/hotamago/BACKUP/disk.map
+sudo ddrescue -d -r3 /dev/sdX /media/$USER/BACKUP/disk.img /media/$USER/BACKUP/disk.map
 # Sửa GRUB của Linux đã cài (UEFI)
 sudo mount /dev/ROOT /mnt && sudo mount /dev/ESP /mnt/boot/efi
 for d in dev proc sys run; do sudo mount --rbind /$d /mnt/$d; done

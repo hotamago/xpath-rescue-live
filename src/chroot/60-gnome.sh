@@ -9,6 +9,44 @@ render /etc/dconf/db/local.d/00-xpath
 render /etc/gdm3/custom.conf
 chmod 0440 /etc/sudoers.d/* 2>/dev/null || true
 
+# Gỡ dash2dock-lite cũ (nếu build lại từ 60-gnome trên chroot sẵn có)
+rm -rf /usr/share/gnome-shell/extensions/dash2dock-lite@icedman.github.com \
+       /usr/share/glib-2.0/schemas/org.gnome.shell.extensions.dash2dock-lite.gschema.xml
+
+# Cài Harbor Dock (build từ nguồn TypeScript bằng Node.js của stage 50-user)
+step "Harbor Dock"
+hrepo="${HARBOR_DOCK_REPO:-https://github.com/hotamago/harbor-dock.git}"
+hbuild=/tmp/harbor-dock-build
+hcache=/tmp/harbor-dock-npm-cache
+clone_harbor() {
+  rm -rf "$hbuild"
+  as_user "git clone --depth 1 --quiet $(printf '%q' "$hrepo") $hbuild"
+}
+build_harbor() {
+  as_user "set +u; . ~/.nvm/nvm.sh; set -u; cd $hbuild && npm ci --no-audit --no-fund --cache $hcache && npm run build"
+}
+retry clone_harbor || die "Không clone được Harbor Dock ($hrepo)"
+retry build_harbor || die "Build Harbor Dock lỗi"
+huuid=$(jq -r '.uuid // empty' "$hbuild/dist/metadata.json")
+[ -n "$huuid" ] || die "Không đọc được uuid của Harbor Dock"
+hcommit=$(as_user "git -C $hbuild rev-parse --short HEAD")
+hdest="/usr/share/gnome-shell/extensions/$huuid"
+rm -rf "$hdest"
+mkdir -p "$hdest"
+cp -r --no-preserve=mode,ownership "$hbuild/dist/." "$hdest/"
+chown -R root:root "$hdest"
+chmod -R u=rwX,go=rX "$hdest"
+if [ -d "$hdest/schemas" ]; then
+  cp "$hdest"/schemas/*.gschema.xml /usr/share/glib-2.0/schemas/
+  glib-compile-schemas "$hdest/schemas"
+fi
+glib-compile-schemas /usr/share/glib-2.0/schemas
+rm -rf "$hbuild" "$hcache"
+for req in extension.js prefs.js metadata.json stylesheet.css schemas/gschemas.compiled; do
+  [ -f "$hdest/$req" ] || die "Harbor Dock thiếu tệp: $req"
+done
+ok "$huuid ($hcommit)"
+
 # Tìm desktop-id thật (tên file .desktop thay đổi giữa các bản)
 find_app() {
   local pat f
@@ -38,19 +76,19 @@ while read -r e; do
   uuid=${e#\?}; uuid=${uuid%% *}
   [ -d "/usr/share/gnome-shell/extensions/$uuid" ] && ext_enabled+=("'$uuid'")
 done < <(read_list "$SRC/config/gnome-extensions.list")
-# Extension có sẵn trong gói / overlay
+# Extension có sẵn trong gói / overlay / build từ nguồn
 for uuid in user-theme@gnome-shell-extensions.gcampax.github.com tiling-assistant@ubuntu.com \
             ubuntu-appindicators@ubuntu.com web-search-provider@ubuntu.com \
-            dash-iconsize-fix@hotamago xpath-ssh@hotamago; do
+            harbor-dock@hotamago.github.io dash-iconsize-fix@hotamago xpath-ssh@hotamago; do
   [ -d "/usr/share/gnome-shell/extensions/$uuid" ] && ext_enabled+=("'$uuid'")
 done
 extensions="[$(IFS=,; echo "${ext_enabled[*]}" | sed "s/','/', '/g")]"
 have_ext() { [ -d "/usr/share/gnome-shell/extensions/$1" ]; }
 
 # Phiên "ubuntu" ép bật vài extension -> tắt bằng disabled-extensions.
-# Ubuntu Dock chỉ tắt khi đã có dash2dock-lite thay thế.
+# Ubuntu Dock chỉ tắt khi đã có Harbor Dock thay thế.
 ext_disabled=("'ding@rastersoft.com'" "'snapd-prompting@canonical.com'" "'snapd-search-provider@canonical.com'")
-have_ext dash2dock-lite@icedman.github.com && ext_disabled+=("'ubuntu-dock@ubuntu.com'")
+have_ext harbor-dock@hotamago.github.io && ext_disabled+=("'ubuntu-dock@ubuntu.com'")
 disabled="[$(IFS=,; echo "${ext_disabled[*]}" | sed "s/','/', '/g")]"
 
 # Thanh trên: [logo] [1 +] [giờ] ...... [Vitals] ...... [clipboard][vi][⚙]

@@ -20,7 +20,7 @@ cài thêm gói, file trong home…) được giữ lại. Muốn tự tạo tr�
 
 ```powershell
 .\make-usb.ps1 -List                              # xem USB đang cắm (số Disk, model, dung lượng)
-.\make-usb.ps1 -Disk 3 -ExpectModel KIOXIA        # tạo USB cứu hộ (XOÁ USB, hỏi gõ "XOA 3")
+.\make-usb.ps1 -Disk 3 -ExpectModel SanDisk       # tạo USB cứu hộ (XOÁ USB, hỏi gõ "XOA 3")
 .\make-usb.ps1 -Disk 3 -Update                    # build ISO mới xong: thay ISO XPath + cập nhật Ventoy, giữ mọi thứ khác
 .\make-usb.ps1 -Disk 3 -Update -ResetPersistence  # như trên + tạo lại persistence sạch (khuyên dùng khi ISO đổi nhiều)
 .\make-usb.ps1 -Mode Storage -Disk 4              # USB lưu trữ thuần: một phân vùng exFAT
@@ -28,7 +28,7 @@ cài thêm gói, file trong home…) được giữ lại. Muốn tự tạo tr�
 
 Script tự xin quyền admin, chỉ nhận ổ **USB** (không bao giờ đụng ổ hệ thống), tải Ventoy mới
 nhất (kiểm tra SHA256), chép ISO rồi **kiểm tra SHA256 sau khi chép**. Tuỳ chọn: `-DataGB 16`,
-`-PersistenceGB 8`, `-IsoDir "D:\Setup\ISO Usbboot"`, `-WindowsIso`, `-UbuntuIso`.
+`-PersistenceGB 8`, `-IsoDir "C:\ISOs"`, `-WindowsIso`, `-UbuntuIso`.
 Persistence được tạo bằng WSL (`mkfs.ext4` không journal, inode table khởi tạo sẵn — USB rẻ ghi
 ngẫu nhiên rất chậm, journal làm app đứng hình). Nên tắt máy đàng hoàng; persistence hỏng thì
 `-Update -ResetPersistence`.

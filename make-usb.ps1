@@ -18,7 +18,7 @@
 
 .EXAMPLE
   .\make-usb.ps1 -List                                   # liệt kê USB đang cắm
-  .\make-usb.ps1 -Disk 3 -ExpectModel KIOXIA             # USB cứu hộ (hỏi xác nhận)
+  .\make-usb.ps1 -Disk 3 -ExpectModel SanDisk            # USB cứu hộ (hỏi xác nhận)
   .\make-usb.ps1 -Disk 3 -Update                         # chỉ thay ISO XPath mới + cập nhật Ventoy, giữ dữ liệu
   .\make-usb.ps1 -Disk 3 -Update -ResetPersistence       # như trên + tạo lại file persistence (sạch)
   .\make-usb.ps1 -Mode Storage -Disk 4 -Label XPATH_STORE
@@ -31,7 +31,7 @@ param(
     [switch]$Update,
     [int]$DataGB = 16,
     [int]$PersistenceGB = 8,
-    [string]$IsoDir = "D:\Setup\ISO Usbboot",
+    [string]$IsoDir = "",
     [string]$XPathIso,
     [string]$WindowsIso,
     [string]$UbuntuIso,
@@ -138,6 +138,7 @@ if ($Mode -eq "Storage") {
 # --- USB cứu hộ: chuẩn bị file -----------------------------------------------
 function Find-Iso([string]$given, [string]$dir, [string]$pattern) {
     if ($given) { return (Resolve-Path $given).Path }
+    if (-not $dir) { return }
     $f = Get-ChildItem (Join-Path $dir $pattern) -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($f) { $f.FullName }

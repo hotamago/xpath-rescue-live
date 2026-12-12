@@ -1,6 +1,6 @@
 # XPath Rescue
 
-USB cứu hộ đa năng của **hotamago**, dựa trên **Ubuntu 26.04 LTS** (GNOME 50, kernel 7.0),
+USB cứu hộ đa năng, dựa trên **Ubuntu 26.04 LTS** (GNOME 50, kernel 7.0),
 giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop, cài sẵn bộ công cụ
 ổ đĩa / mạng / USB / Windows và các AI agent (Claude Code, Codex, Antigravity, oh-my-pi).
 
@@ -18,12 +18,12 @@ giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop,
 |---|---|
 | **Nền tảng** | Ubuntu 26.04 LTS build từ đầu (debootstrap + casper), **không snap**, `apt` đầy đủ; `distrobox` để dùng `pacman`/AUR, `dnf`… trong container |
 | **Khởi động** | BIOS + UEFI, **Secure Boot** (shim/GRUB/kernel ký số của Canonical), chạy từ RAM (`toram`), **persistent** (tự tạo phân vùng lưu trên USB), Memtest86+, vào Windows, vào UEFI |
-| **Giao diện** | GNOME 50 theo cấu hình máy gốc: Yaru tím + icon WhiteSur-dark, font Inter / JetBrainsMono Nerd, dock **dash2dock-lite**, Blur my Shell, Vitals giữa thanh trên, Space Bar + Top Bar Organizer (giờ bên trái), Clipboard (Super+C), Caffeine, Magic Lamp, Tiling Assistant, menu logo XPath, gõ tiếng Việt **ibus-bamboo** (Super+Space) |
+| **Giao diện** | GNOME 50 kiểu macOS: Yaru tím + icon WhiteSur-dark, font Inter / JetBrainsMono Nerd, dock **Harbor Dock**, Blur my Shell, Vitals giữa thanh trên, Space Bar + Top Bar Organizer (giờ bên trái), Clipboard (Super+C), Caffeine, Magic Lamp, Tiling Assistant, menu logo XPath, gõ tiếng Việt **ibus-bamboo** (Super+Space) |
 | **Nhận diện** | Theme GRUB riêng, Plymouth logo XPath, hình nền, icon, avatar, logo `fastfetch`, icon `.ico` khi cắm vào Windows |
 | **Terminal** | Ptyxis + zsh + oh-my-zsh (autosuggestions, syntax-highlighting, fzf-tab) + Starship + JetBrainsMono Nerd Font |
 | **AI & dev** | Claude Code, Codex CLI, Antigravity CLI (`agy`), oh-my-pi (`omp`), Zed, nvm/Node LTS, Python + **uv**, podman, gh, build-essential |
 | **Trao đổi** | Zen Browser, LocalSend (GUI + CLI), Telegram, RustDesk, Remmina, Tailscale, cloudflared, rclone |
-| **Hỗ trợ từ xa (SSH)** | SSH **tắt sẵn**; bật/tắt bằng nút **SSH** trong Quick Settings (extension `xpath-ssh@hotamago`) hoặc `xpath-ssh on/off`. Khi bật, menu hiện lệnh `ssh hotamago@<IP>` cho từng card mạng (LAN/Wi-Fi/Tailscale) + `xpath-rescue.local`, fingerprint host key, ai đang kết nối — bấm để copy. Tắt sẽ đóng luôn các phiên đang mở; không cho root đăng nhập |
+| **Hỗ trợ từ xa (SSH)** | SSH **tắt sẵn**; bật/tắt bằng nút **SSH** trong Quick Settings (extension `xpath-ssh@hotamago`) hoặc `xpath-ssh on/off`. Khi bật, menu hiện lệnh `ssh <user>@<IP>` cho từng card mạng (LAN/Wi-Fi/Tailscale) + `xpath-rescue.local`, fingerprint host key, ai đang kết nối — bấm để copy. Tắt sẽ đóng luôn các phiên đang mở; không cho root đăng nhập |
 | **Hiệu năng** | zram, tắt dịch vụ thừa (đánh chỉ mục file, apt timer, wait-online…), tự giảm hiệu ứng khi chạy trong máy ảo |
 | **An toàn dữ liệu** | Không tự bật swap / tự ráp RAID trên ổ của máy đang cứu; AI agent có sẵn quy tắc an toàn (`~/.claude/CLAUDE.md`…) |
 
@@ -33,7 +33,7 @@ Danh sách công cụ đầy đủ: [docs/TOOLS.md](docs/TOOLS.md) — ghi USB, 
 
 ```powershell
 .\make-usb.ps1 -List                          # USB đang cắm
-.\make-usb.ps1 -Disk 3 -ExpectModel KIOXIA    # Ventoy: XPath + Windows 11 + Ubuntu + persistence + vùng dữ liệu exFAT
+.\make-usb.ps1 -Disk 3 -ExpectModel SanDisk    # Ventoy: XPath + Windows 11 + Ubuntu + persistence + vùng dữ liệu exFAT
 .\make-usb.ps1 -Disk 3 -Update                # chỉ thay ISO XPath mới, giữ dữ liệu
 ```
 
@@ -61,7 +61,7 @@ copy src\config\local.conf.example src\config\local.conf   # rồi sửa LIVE_US
 Trên Linux: `sudo bash src/run-in-container.sh [--clean|--from STAGE|--list]`.
 
 VM thử nghiệm có chuyển tiếp SSH `127.0.0.1:2222 -> 22`. Trong VM: `sudo systemctl start ssh`,
-rồi từ Windows `ssh -p 2222 hotamago@127.0.0.1`. Trên VirtualBox/VMware (driver `vmwgfx`) hệ thống
+rồi từ Windows `ssh -p 2222 xpath@127.0.0.1`. Trên VirtualBox/VMware (driver `vmwgfx`) hệ thống
 tự bật `MUTTER_DEBUG_FORCE_KMS_MODE=simple`, nếu không GNOME sẽ "đứng hình" do lỗi atomic KMS.
 
 Build lỗi giữa chừng thì sửa rồi chạy lại lệnh cũ — các stage đã xong được bỏ qua.
@@ -78,10 +78,10 @@ Log từng stage nằm trong volume (`/work/logs/<stage>.log`, xem bằng `.\bui
 | `20-desktop` | GNOME 50 phiên Ubuntu, ứng dụng nền tảng |
 | `30-tools` | công cụ cứu hộ từ repo Ubuntu (`src/config/packages/*.list`) |
 | `40-thirdparty` | Zen, gh, Tailscale, cloudflared, ibus-bamboo, Boot-Repair, RustDesk, Sniffnet, LocalSend, Telegram, Ventoy, Nerd Font, WhiteSur, GNOME extensions |
-| `50-user` | user `hotamago`: oh-my-zsh, nvm/Node, uv, Zed, Claude Code, Codex, agy, omp |
+| `50-user` | user live (`$LIVE_USER`): oh-my-zsh, nvm/Node, uv, Zed, Claude Code, Codex, agy, omp |
 | `55-claude-sync` | (tuỳ chọn qua `local.conf`) cài cấu hình Claude Code từ repo `claude-sync` |
 | `branding` | sinh logo/icon/theme GRUB/Plymouth từ `assets/` |
-| `60-gnome` | mặc định dconf, dock, thư mục ứng dụng, autologin |
+| `60-gnome` | mặc định dconf, Harbor Dock, thư mục ứng dụng, autologin |
 | `70-branding` | hình nền, Plymouth, os-release, icon |
 | `80-finalize` | zram, sysctl, dịch vụ, casper, initramfs |
 | `90-cleanup` | file boot ký số, trả mirror chuẩn, dọn rác |
@@ -120,7 +120,7 @@ out/                 ISO, sha256, manifest gói, bảng phiên bản (không com
 
 ## Trong hệ thống live
 
-- Người dùng `hotamago` tự đăng nhập; mật khẩu như `local.conf`; `sudo` không hỏi mật khẩu
+- Người dùng mặc định (`LIVE_USER` trong `build.conf`, mặc định `xpath`) tự đăng nhập; mật khẩu như `local.conf`; `sudo` không hỏi mật khẩu
   (đổi bằng `SUDO_NOPASSWD="false"`).
 - `rescue` — bảng tra nhanh công cụ; `xpath-info` — boot mode, Secure Boot, phiên bản.
 - Mở `claude`, `codex`, `agy`, `omp` trong terminal: các agent đã có sẵn ngữ cảnh "đây là USB cứu

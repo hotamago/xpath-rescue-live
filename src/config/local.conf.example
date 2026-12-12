@@ -2,6 +2,8 @@
 # Ghi đè bất kỳ biến nào trong build.conf.
 
 LIVE_USER_PASSWORD="doi-mat-khau-o-day"
+# LIVE_USER="your-user"
+# LIVE_USER_FULLNAME="Your Name"
 
 # Ví dụ khác:
 # BUILD_MIRROR="http://archive.ubuntu.com/ubuntu"

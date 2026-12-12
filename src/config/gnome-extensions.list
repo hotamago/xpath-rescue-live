@@ -1,8 +1,10 @@
 # GNOME Shell extensions tải từ extensions.gnome.org (bản tương thích GNOME 50).
-# Bộ này theo cấu hình GNOME máy gốc của hotamago (backup 2026-11-05).
+# Bộ extension GNOME mặc định của XPath Rescue.
 # Có sẵn trong gói, không cần liệt kê: AppIndicator, Tiling Assistant (Ubuntu),
-# User Themes (gnome-shell-extension-user-theme); dash-iconsize-fix@hotamago nằm
-# trong overlay (src/overlay/rootfs/usr/share/gnome-shell/extensions).
+# User Themes (gnome-shell-extension-user-theme); harbor-dock@hotamago.github.io
+# được build từ GitHub ở stage 60-gnome (thay Ubuntu Dock / dash2dock-lite);
+# dash-iconsize-fix@hotamago và xpath-ssh@hotamago nằm trong overlay
+# (src/overlay/rootfs/usr/share/gnome-shell/extensions).
 # Tiền tố '?' = tuỳ chọn (lỗi tải thì bỏ qua, không làm hỏng build).
 
 Vitals@CoreCoding.com                                  # CPU/RAM/nhiệt độ giữa thanh trên
@@ -11,7 +13,6 @@ top-bar-organizer@julian.gse.jsts.xyz                  # sắp xếp thanh trên
 clipboard-indicator@tudmotu.com                        # lịch sử clipboard (Super+C)
 caffeine@patapon.info                                  # chống ngủ khi đang cứu dữ liệu
 blur-my-shell@aunetx                                   # hiệu ứng kính mờ
-dash2dock-lite@icedman.github.com                      # dock kiểu macOS (thay Ubuntu Dock)
 ?compiz-alike-magic-lamp-effect@hermes83.github.com    # hiệu ứng thu nhỏ "đèn thần"
 ?nosleep@ilyasturki.com                                # giữ màn hình sáng
 ?logomenu@aryan_k                                      # menu logo XPath góc trái
