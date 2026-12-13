@@ -4,7 +4,7 @@
   xpath-ssh            trạng thái + lệnh kết nối
   xpath-ssh on|off     bật / tắt (tắt sẽ đóng cả các phiên đang mở)
   xpath-ssh toggle
-  xpath-ssh status --json   (dùng cho extension GNOME xpath-ssh@hotamago)
+  xpath-ssh status --json   (đầu ra JSON cho script/tích hợp)
 
 Mặc định SSH TẮT. Đăng nhập bằng tài khoản người dùng live + mật khẩu của nó,
 hoặc thêm khoá công khai vào ~/.ssh/authorized_keys.

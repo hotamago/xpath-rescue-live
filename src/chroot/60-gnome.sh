@@ -9,9 +9,10 @@ render /etc/dconf/db/local.d/00-xpath
 render /etc/gdm3/custom.conf
 chmod 0440 /etc/sudoers.d/* 2>/dev/null || true
 
-# Gỡ dash2dock-lite cũ (nếu build lại từ 60-gnome trên chroot sẵn có)
+# Gỡ dash2dock-lite và xpath-ssh cũ (nếu build lại từ 60-gnome trên chroot sẵn có)
 rm -rf /usr/share/gnome-shell/extensions/dash2dock-lite@icedman.github.com \
-       /usr/share/glib-2.0/schemas/org.gnome.shell.extensions.dash2dock-lite.gschema.xml
+       /usr/share/glib-2.0/schemas/org.gnome.shell.extensions.dash2dock-lite.gschema.xml \
+       /usr/share/gnome-shell/extensions/xpath-ssh@hotamago
 
 # Cài Harbor Dock (build từ nguồn TypeScript bằng Node.js của stage 50-user)
 step "Harbor Dock"
@@ -47,6 +48,53 @@ for req in extension.js prefs.js metadata.json stylesheet.css schemas/gschemas.c
 done
 ok "$huuid ($hcommit)"
 
+# Cài SSH Quick Toggle từ GitHub
+step "SSH Quick Toggle"
+srepo="${SSH_QUICK_TOGGLE_REPO:-https://github.com/hotamago/ssh-quick-toggle.git}"
+sbuild=/tmp/ssh-quick-toggle-build
+clone_ssh_ext() {
+  rm -rf "$sbuild"
+  as_user "git clone --depth 1 --quiet $(printf '%q' "$srepo") $sbuild"
+}
+retry clone_ssh_ext || die "Không clone được SSH Quick Toggle ($srepo)"
+suuid=$(jq -r '.uuid // empty' "$sbuild/src/metadata.json")
+[ -n "$suuid" ] || die "Không đọc được uuid của SSH Quick Toggle"
+scommit=$(as_user "git -C $sbuild rev-parse --short HEAD")
+sdest="/usr/share/gnome-shell/extensions/$suuid"
+rm -rf "$sdest"
+mkdir -p "$sdest"
+cp -r --no-preserve=mode,ownership "$sbuild/src/." "$sdest/"
+if [ -d "$sbuild/po" ]; then
+  if command -v msgfmt >/dev/null 2>&1; then
+    for po in "$sbuild/po"/*.po; do
+      [ -f "$po" ] || continue
+      lang=$(basename "$po" .po)
+      mkdir -p "$sdest/locale/$lang/LC_MESSAGES"
+      msgfmt -o "$sdest/locale/$lang/LC_MESSAGES/ssh-quick-toggle.mo" "$po"
+    done
+  else
+    slocale=/tmp/ssh-qt-locale
+    rm -rf "$slocale"
+    as_user "set +u; . ~/.nvm/nvm.sh; set -u; node $sbuild/scripts/compile-mo.mjs $sbuild/po $slocale" \
+      || die "Biên dịch bản dịch SSH Quick Toggle lỗi"
+    [ -d "$slocale" ] && { mkdir -p "$sdest/locale"; cp -r --no-preserve=mode,ownership "$slocale/." "$sdest/locale/"; }
+    rm -rf "$slocale"
+  fi
+fi
+if [ -d "$sdest/schemas" ]; then
+  cp "$sdest"/schemas/*.gschema.xml /usr/share/glib-2.0/schemas/
+  glib-compile-schemas "$sdest/schemas"
+fi
+glib-compile-schemas /usr/share/glib-2.0/schemas
+chown -R root:root "$sdest"
+chmod -R u=rwX,go=rX "$sdest"
+rm -rf "$sbuild"
+for req in extension.js prefs.js metadata.json stylesheet.css \
+           lib/parsers.js lib/system.js lib/systemd.js schemas/gschemas.compiled; do
+  [ -f "$sdest/$req" ] || die "SSH Quick Toggle thiếu tệp: $req"
+done
+ok "$suuid ($scommit)"
+
 # Tìm desktop-id thật (tên file .desktop thay đổi giữa các bản)
 find_app() {
   local pat f
@@ -79,7 +127,7 @@ done < <(read_list "$SRC/config/gnome-extensions.list")
 # Extension có sẵn trong gói / overlay / build từ nguồn
 for uuid in user-theme@gnome-shell-extensions.gcampax.github.com tiling-assistant@ubuntu.com \
             ubuntu-appindicators@ubuntu.com web-search-provider@ubuntu.com \
-            harbor-dock@hotamago.github.io dash-iconsize-fix@hotamago xpath-ssh@hotamago; do
+            harbor-dock@hotamago.github.io dash-iconsize-fix@hotamago ssh-quick-toggle@hotamago.github.io; do
   [ -d "/usr/share/gnome-shell/extensions/$uuid" ] && ext_enabled+=("'$uuid'")
 done
 extensions="[$(IFS=,; echo "${ext_enabled[*]}" | sed "s/','/', '/g")]"

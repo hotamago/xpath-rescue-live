@@ -1,7 +1,0 @@
-{
-  "uuid": "xpath-ssh@hotamago",
-  "name": "XPath SSH",
-  "description": "Nút bật/tắt máy chủ SSH trong Quick Settings, hiện IP và lệnh kết nối (bấm để copy). Dùng lệnh xpath-ssh của XPath Rescue.",
-  "shell-version": ["48", "49", "50", "51"],
-  "url": "https://github.com/hotamago/xpath-rescue-live"
-}

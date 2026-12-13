@@ -23,7 +23,7 @@ giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop,
 | **Terminal** | Ptyxis + zsh + oh-my-zsh (autosuggestions, syntax-highlighting, fzf-tab) + Starship + JetBrainsMono Nerd Font |
 | **AI & dev** | Claude Code, Codex CLI, Antigravity CLI (`agy`), oh-my-pi (`omp`), Zed, nvm/Node LTS, Python + **uv**, podman, gh, build-essential |
 | **Trao đổi** | Zen Browser, LocalSend (GUI + CLI), Telegram, RustDesk, Remmina, Tailscale, cloudflared, rclone |
-| **Hỗ trợ từ xa (SSH)** | SSH **tắt sẵn**; bật/tắt bằng nút **SSH** trong Quick Settings (extension `xpath-ssh@hotamago`) hoặc `xpath-ssh on/off`. Khi bật, menu hiện lệnh `ssh <user>@<IP>` cho từng card mạng (LAN/Wi-Fi/Tailscale) + `xpath-rescue.local`, fingerprint host key, ai đang kết nối — bấm để copy. Tắt sẽ đóng luôn các phiên đang mở; không cho root đăng nhập |
+| **Hỗ trợ từ xa (SSH)** | SSH **tắt sẵn**; bật/tắt bằng nút **SSH** trong Quick Settings (extension [SSH Quick Toggle](https://github.com/hotamago/ssh-quick-toggle) `ssh-quick-toggle@hotamago.github.io`) hoặc `xpath-ssh on/off`. Khi bật, menu hiện lệnh `ssh <user>@<IP>` cho từng card mạng (LAN/Wi-Fi/Tailscale) + `xpath-rescue.local`, fingerprint host key, ai đang kết nối — bấm để copy. Tắt sẽ đóng luôn các phiên đang mở; không cho root đăng nhập |
 | **Hiệu năng** | zram, tắt dịch vụ thừa (đánh chỉ mục file, apt timer, wait-online…), tự giảm hiệu ứng khi chạy trong máy ảo |
 | **An toàn dữ liệu** | Không tự bật swap / tự ráp RAID trên ổ của máy đang cứu; AI agent có sẵn quy tắc an toàn (`~/.claude/CLAUDE.md`…) |
 
@@ -81,7 +81,7 @@ Log từng stage nằm trong volume (`/work/logs/<stage>.log`, xem bằng `.\bui
 | `50-user` | user live (`$LIVE_USER`): oh-my-zsh, nvm/Node, uv, Zed, Claude Code, Codex, agy, omp |
 | `55-claude-sync` | (tuỳ chọn qua `local.conf`) cài cấu hình Claude Code từ repo `claude-sync` |
 | `branding` | sinh logo/icon/theme GRUB/Plymouth từ `assets/` |
-| `60-gnome` | mặc định dconf, Harbor Dock, thư mục ứng dụng, autologin |
+| `60-gnome` | mặc định dconf, Harbor Dock, SSH Quick Toggle, thư mục ứng dụng, autologin |
 | `70-branding` | hình nền, Plymouth, os-release, icon |
 | `80-finalize` | zram, sysctl, dịch vụ, casper, initramfs |
 | `90-cleanup` | file boot ký số, trả mirror chuẩn, dọn rác |

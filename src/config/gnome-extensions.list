@@ -2,8 +2,8 @@
 # Bộ extension GNOME mặc định của XPath Rescue.
 # Có sẵn trong gói, không cần liệt kê: AppIndicator, Tiling Assistant (Ubuntu),
 # User Themes (gnome-shell-extension-user-theme); harbor-dock@hotamago.github.io
-# được build từ GitHub ở stage 60-gnome (thay Ubuntu Dock / dash2dock-lite);
-# dash-iconsize-fix@hotamago và xpath-ssh@hotamago nằm trong overlay
+# và ssh-quick-toggle@hotamago.github.io được build/cài từ GitHub ở stage 60-gnome;
+# dash-iconsize-fix@hotamago nằm trong overlay
 # (src/overlay/rootfs/usr/share/gnome-shell/extensions).
 # Tiền tố '?' = tuỳ chọn (lỗi tải thì bỏ qua, không làm hỏng build).
 
