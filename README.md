@@ -4,6 +4,17 @@ USB cứu hộ đa năng, dựa trên **Ubuntu 26.04 LTS** (GNOME 50, kernel 7.0
 giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop, cài sẵn bộ công cụ
 ổ đĩa / mạng / USB / Windows và các AI agent (Claude Code, Codex, Antigravity, oh-my-pi).
 
+> **In English.** A multi-purpose rescue USB built from scratch on Ubuntu 26.04 LTS (debootstrap +
+> casper, no snap). It boots on legacy BIOS, UEFI and UEFI with Secure Boot (Canonical-signed shim,
+> GRUB and kernel), can run from RAM or with persistence, and ships disk, network, USB and Windows
+> repair tools, a macOS-like GNOME 50 desktop, and AI coding CLIs (Claude Code, Codex) preconfigured
+> with "do not write to disks without confirmation" rules. The ISO is produced by a staged,
+> resumable build in a podman container (driven from Windows via WSL2 or from Linux), tested in
+> VirtualBox for BIOS, UEFI and Secure Boot, and written to a Ventoy USB by `make-usb.ps1`. SSH is
+> off by default and toggled from GNOME Quick Settings with
+> [SSH Quick Toggle](https://github.com/hotamago/ssh-quick-toggle). The rest of this README is in
+> Vietnamese.
+
 ![Menu GRUB](docs/images/grub-uefi.png)
 
 | Desktop GNOME | Nút SSH (Quick Settings) |
