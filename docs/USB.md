@@ -45,7 +45,7 @@ Bố cục USB cứu hộ:
 [Ventoy, exFAT]   XPath\xpath-rescue-<ver>-amd64.iso
                   XPath\xpath-persistence.dat      lưu thay đổi (ext4, nhãn casper-rw)
                   Windows\Win11_<rel>_English_x64.iso
-                  Linux\ubuntu-26.04-desktop-amd64.iso
+                  Linux\ubuntu-26.04.1-desktop-amd64.iso
                   Drivers\                         driver Intel RST/VMD… cho bộ cài Windows
                   ventoy\ventoy.json + theme XPath
 [VTOYEFI 32 MB]   phần boot của Ventoy (Secure Boot)
@@ -78,6 +78,11 @@ Windows 11 mới nhất tải bằng [Fido](https://github.com/pbatard/Fido) (li
   *có persistence*). Không cần chọn mục "Lưu thay đổi" trong GRUB của XPath — Ventoy đã gắn sẵn
   file `casper-rw`, mục mặc định cũng lưu. Cắm USB mà không bấm gì: Ventoy → XPath → persistence
   → GNOME, tự động hết.
+- **ISO Ubuntu**: dùng 26.04.1 trở lên. Bộ cài của ISO 26.04 bản gốc (kernel 7.0.0-14) hay chết ở
+  bước chép hệ thống, log báo `rsync error: error in rsync protocol data stream (code 12)` do lỗi
+  overlayfs ([LP #2150640](https://bugs.launchpad.net/ubuntu/+source/linux/+bug/2150640), sửa từ
+  kernel 7.0.0-28). `make-usb.ps1` tự bỏ qua bản này; khi chép ISO Ubuntu mới, bản cũ trong `Linux\`
+  bị xoá để menu Ventoy không còn mục lỗi.
 - Đã thử trên VirtualBox (ổ ảo VHD tạo bằng chính `make-usb.ps1`): menu Ventoy theme XPath,
   persistence giữ được file qua lần khởi động lại, bộ cài Windows 11 26H2 lên tới màn hình chọn ngôn ngữ.
 

@@ -136,10 +136,11 @@ if ($Mode -eq "Storage") {
 }
 
 # --- USB cứu hộ: chuẩn bị file -----------------------------------------------
-function Find-Iso([string]$given, [string]$dir, [string]$pattern) {
+function Find-Iso([string]$given, [string]$dir, [string]$pattern, [string]$exclude = "") {
     if ($given) { return (Resolve-Path $given).Path }
     if (-not $dir) { return }
     $f = Get-ChildItem (Join-Path $dir $pattern) -ErrorAction SilentlyContinue |
+        Where-Object { -not $exclude -or $_.Name -notmatch $exclude } |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($f) { $f.FullName }
 }
@@ -148,7 +149,14 @@ if (-not $xpath) { Die "Chưa có ISO XPath trong out\ — chạy .\build.ps1 tr
 $kit = Join-Path $Root "out\ventoy-kit"
 if (-not (Test-Path "$kit\ventoy\theme\xpath\theme.txt")) { Die "Thiếu out\ventoy-kit (build lại stage iso)" }
 $win = Find-Iso $WindowsIso $IsoDir "Win11*.iso"
-$ubu = Find-Iso $UbuntuIso $IsoDir "ubuntu-*.iso"
+# Bộ cài của ISO Ubuntu 26.04 bản gốc (kernel 7.0.0-14) chết ở bước chép hệ thống do lỗi overlayfs
+# (LP #2150640, sửa từ kernel 7.0.0-28): chỉ nhận 26.04.1 trở lên.
+$ubuBroken = '^ubuntu-26\.04-desktop-'
+$ubu = Find-Iso $UbuntuIso $IsoDir "ubuntu-*.iso" $ubuBroken
+if ($ubu -and (Split-Path $ubu -Leaf) -match $ubuBroken) {
+    Warn "Bỏ qua $(Split-Path $ubu -Leaf): bộ cài Ubuntu 26.04 bản gốc lỗi (LP #2150640), dùng 26.04.1 trở lên"
+    $ubu = $null
+}
 Info "XPath:   $xpath"
 if ($win) { Info "Windows: $win" } else { Warn "Không có ISO Windows" }
 if ($ubu) { Info "Ubuntu:  $ubu" } else { Warn "Không có ISO Ubuntu" }
@@ -313,7 +321,16 @@ Get-ChildItem "$V\XPath\xpath-rescue-*.iso" -ErrorAction SilentlyContinue | Wher
     ForEach-Object { Remove-Item $_.FullName -Force; Ok "Xoá bản cũ $($_.Name)" }
 Copy-Verified $xpath "$V\XPath"
 if ($win) { Copy-Verified $win "$V\Windows" }
-if ($ubu) { Copy-Verified $ubu "$V\Linux" }
+if ($ubu) {
+    # ISO Ubuntu: bản mới thay bản cũ (để lại thì menu Ventoy hiện cả hai)
+    $uname = Split-Path $ubu -Leaf
+    Get-ChildItem "$V\Linux\ubuntu-*-desktop-*.iso" -ErrorAction SilentlyContinue | Where-Object Name -ne $uname |
+        ForEach-Object { Remove-Item $_.FullName -Force; Ok "Xoá bản cũ $($_.Name)" }
+    Copy-Verified $ubu "$V\Linux"
+} else {
+    Get-ChildItem "$V\Linux\*.iso" -ErrorAction SilentlyContinue | Where-Object Name -match $ubuBroken |
+        ForEach-Object { Warn "USB còn $($_.Name): bộ cài này lỗi (LP #2150640), thay bằng -UbuntuIso <ISO 26.04.1+>" }
+}
 $pdat = "$V\XPath\xpath-persistence.dat"
 if ($ResetPersistence -and (Test-Path $pdat)) { Remove-Item $pdat -Force; Ok "Xoá persistence cũ" }
 elseif ($Update -and (Test-Path $pdat)) {
