@@ -29,7 +29,7 @@ giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop,
 |---|---|
 | **Nền tảng** | Ubuntu 26.04 LTS build từ đầu (debootstrap + casper), **không snap**, `apt` đầy đủ; `distrobox` để dùng `pacman`/AUR, `dnf`… trong container |
 | **Khởi động** | BIOS + UEFI, **Secure Boot** (shim/GRUB/kernel ký số của Canonical), chạy từ RAM (`toram`), **persistent** (tự tạo phân vùng lưu trên USB), Memtest86+, vào Windows, vào UEFI |
-| **Giao diện** | GNOME 50 kiểu macOS: Yaru tím + icon WhiteSur-dark, font Inter / JetBrainsMono Nerd, dock **Harbor Dock**, Blur my Shell, Vitals giữa thanh trên, Space Bar + Top Bar Organizer (giờ bên trái), Clipboard (Super+C), Caffeine, Magic Lamp, Tiling Assistant, menu logo XPath, gõ tiếng Việt **ibus-bamboo** (Super+Space) |
+| **Giao diện** | GNOME 50 kiểu macOS: Yaru tím + icon WhiteSur-dark, font Inter / JetBrainsMono Nerd, dock **Harbor Dock**, Blur my Shell, Vitals giữa thanh trên, Space Bar + Top Bar Organizer (giờ bên trái), Clipboard (Super+C), Caffeine, Quick Settings Scroll (Quick Settings cuộn được khi dài quá màn hình), Magic Lamp, Tiling Assistant, menu logo XPath, gõ tiếng Việt **ibus-bamboo** (Super+Space) |
 | **Nhận diện** | Theme GRUB riêng, Plymouth logo XPath, hình nền, icon, avatar, logo `fastfetch`, icon `.ico` khi cắm vào Windows |
 | **Terminal** | Ptyxis + zsh + oh-my-zsh (autosuggestions, syntax-highlighting, fzf-tab) + Starship + JetBrainsMono Nerd Font |
 | **AI & dev** | Claude Code, Codex CLI, Antigravity CLI (`agy`), oh-my-pi (`omp`), Zed, nvm/Node LTS, Python + **uv**, podman, gh, build-essential |
