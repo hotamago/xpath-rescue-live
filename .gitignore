@@ -5,6 +5,7 @@
 
 # Cấu hình & ghi chú riêng (có mật khẩu)
 /src/config/local.conf
+/src/config/private/
 /docs/info.md
 
 # Rác

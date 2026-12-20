@@ -2,6 +2,8 @@
 # Ghi đè bất kỳ biến nào trong build.conf.
 
 LIVE_USER_PASSWORD="doi-mat-khau-o-day"
+# Hoặc chỉ để hash, khỏi lưu mật khẩu rõ (tạo bằng: openssl passwd -6):
+# LIVE_USER_PASSWORD_HASH='$6$...'
 # LIVE_USER="your-user"
 # LIVE_USER_FULLNAME="Your Name"
 
@@ -14,3 +16,8 @@ LIVE_USER_PASSWORD="doi-mat-khau-o-day"
 # Đồng bộ cấu hình Claude Code từ repo cá nhân (claude-sync):
 # CLAUDE_SYNC_REPO="https://github.com/<user>/claude-code-config.git"
 # CLAUDE_SYNC_DEVICE="xpath-rescue-usb"
+
+# Cấu hình riêng không commit (stage 56-private): tạo thư mục src/config/private/ với
+#   home/      chép vào home người dùng live (giữ quyền file; unit systemd --user được bật sẵn)
+#   setup.sh   chạy bằng root trong chroot sau khi chép
+# Thư mục này nằm trong .gitignore, nhưng nội dung vẫn vào ISO: ai có USB cũng đọc được.

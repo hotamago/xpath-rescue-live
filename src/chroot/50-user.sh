@@ -16,8 +16,17 @@ fi
 usermod -s /usr/bin/zsh -G "$(IFS=,; echo "${grps[*]}")" "$LIVE_USER"
 grep -q "^$LIVE_USER:" /etc/subuid || usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$LIVE_USER"
 
-# Mật khẩu: casper xoá mật khẩu lúc boot -> xpath-live-user.service đặt lại từ hash này
-hash=$(openssl passwd -6 "$LIVE_USER_PASSWORD")
+# Mật khẩu: casper xoá mật khẩu lúc boot -> xpath-live-user.service đặt lại từ hash này.
+# LIVE_USER_PASSWORD_HASH (chuỗi crypt, ví dụ từ `openssl passwd -6`) được dùng thẳng, khỏi để mật khẩu rõ.
+if [ -n "${LIVE_USER_PASSWORD_HASH:-}" ]; then
+  case "$LIVE_USER_PASSWORD_HASH" in
+    *[![:graph:]]*|*:*) die "LIVE_USER_PASSWORD_HASH có ký tự không hợp lệ" ;;
+    '$'?*'$'*) hash=$LIVE_USER_PASSWORD_HASH ;;
+    *) die "LIVE_USER_PASSWORD_HASH không phải chuỗi crypt (\$6\$… hoặc \$y\$…)" ;;
+  esac
+else
+  hash=$(openssl passwd -6 "$LIVE_USER_PASSWORD")
+fi
 usermod -p "$hash" "$LIVE_USER"
 install -d -m 700 /etc/xpath
 printf '%s\n' "$hash" > /etc/xpath/live-user.hash

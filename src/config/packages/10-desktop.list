@@ -44,6 +44,8 @@ gnome-tweaks
 gnome-shell-extension-manager
 dconf-editor
 resources
+celluloid                 # xem video (GTK4, nhân mpv), mặc định cho video/*
+kooha                     # quay màn hình có tiếng máy/micro qua portal Wayland
 
 # Phông chữ (Ubuntu Sans + emoji; Nerd Font tải riêng ở bước third-party)
 fonts-ubuntu

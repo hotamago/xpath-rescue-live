@@ -365,7 +365,8 @@ preflight() {
     die "Có file CRLF (Windows line ending) trong src/: $(grep -rlI $'\r' "$SRC_DIR" --include='*.sh' --include='*.conf' --include='*.list' | head -3 | tr '\n' ' ')"
   fi
   case "$WORK_DIR" in /mnt/[a-z]/*) die "--work không được nằm trên ổ Windows ($WORK_DIR)";; esac
-  [ -n "${LIVE_USER_PASSWORD:-}" ] || die "Chưa đặt LIVE_USER_PASSWORD — tạo src/config/local.conf (xem local.conf.example)"
+  [ -n "${LIVE_USER_PASSWORD:-}${LIVE_USER_PASSWORD_HASH:-}" ] \
+    || die "Chưa đặt LIVE_USER_PASSWORD (hoặc LIVE_USER_PASSWORD_HASH) — tạo src/config/local.conf (xem local.conf.example)"
   mkdir -p "$WORK_DIR" "$STAMPS" "$LOGS" "$CACHE" "$XPATH_DL"
 }
 

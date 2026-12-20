@@ -145,6 +145,19 @@ EOF
   ok "Zen $(sed -n 's/^Version=//p' /opt/zen/application.ini | head -n1)"
 fi
 
+# Celluloid (giao diện GTK4 của mpv) mở mọi loại video/* nó khai báo
+cel=io.github.celluloid_player.Celluloid.desktop
+if [ -f "/usr/share/applications/$cel" ]; then
+  mkdir -p /etc/xdg
+  m=/etc/xdg/mimeapps.list
+  videos=$(sed -n 's/^MimeType=//p' "/usr/share/applications/$cel" | tr ';' '\n' | grep '^video/' | sed "s|\$|=$cel|")
+  { grep -q '^\[Default Applications\]' "$m" 2>/dev/null || echo '[Default Applications]'
+    grep -v '^video/' "$m" 2>/dev/null || true; } > "$m.new"
+  awk -v add="$videos" '{ print } /^\[Default Applications\]$/ && !done { print add; done = 1 }' "$m.new" > "$m"
+  rm -f "$m.new"
+  ok "Celluloid mặc định cho $(grep -c '^video/' "$m") loại video"
+fi
+
 # rclone bản mới nhất (bản Ubuntu quá cũ) — sao lưu lên Google Drive/S3/OneDrive…
 rclone_ver=$(curl -fsSL https://downloads.rclone.org/version.txt | awk '{print $2}')
 apt_install "$(fetch https://downloads.rclone.org/rclone-current-linux-amd64.deb "rclone-$rclone_ver-linux-amd64.deb")"
@@ -158,6 +171,17 @@ apt_install "$(gh_release_file sxyazi/yazi 'yazi-x86_64-unknown-linux-gnu.deb')"
 apt_install "$(gh_release_file ClementTsang/bottom 'bottom_{ver}-1_amd64.deb')"      # btm (Rust)
 apt_install "$(gh_release_file fastfetch-cli/fastfetch 'fastfetch-linux-amd64.deb')"
 apt_install "$(gh_release_file localsend/localsend 'LocalSend-{ver}-linux-x86-64.deb')"  # gửi file qua LAN (AirDrop mở)
+
+# Islet: trợ lý giọng nói kiểu "dynamic island" (daemon + extension). Cài sẵn nhưng TẮT: extension không
+# nằm trong enabled-extensions, service không bật. Muốn dùng: chạy `islet-setup` (tải model, bật cả hai).
+islet_deb=$(gh_release_file hotamago/islet 'islet_{ver}_amd64.deb')
+islet_sums=$(gh_release_file hotamago/islet 'SHA256SUMS')
+islet_want=$(awk '$2 ~ /^islet_[^ ]*_amd64\.deb$/ {print $1; exit}' "$islet_sums")
+[ -n "$islet_want" ] && [ "$(sha256sum "$islet_deb" | cut -d' ' -f1)" = "$islet_want" ] \
+  || die "Islet: SHA256 của .deb không khớp SHA256SUMS"
+apt_install "$islet_deb"
+systemctl --global disable islet.service >/dev/null 2>&1 || true
+ok "Islet $(dpkg-query -W -f '${Version}' islet) (tắt sẵn)"
 
 tmp=$(mktemp -d)
 # LocalSend CLI — gửi/nhận file từ terminal (tiện khi GUI lỗi)

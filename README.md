@@ -34,6 +34,7 @@ giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop,
 | **Terminal** | Ptyxis + zsh + oh-my-zsh (autosuggestions, syntax-highlighting, fzf-tab) + Starship + JetBrainsMono Nerd Font |
 | **AI & dev** | Claude Code, Codex CLI, Antigravity CLI (`agy`), oh-my-pi (`omp`), Zed, nvm/Node LTS, Python + **uv**, podman, gh, build-essential |
 | **Trao đổi** | Zen Browser, LocalSend (GUI + CLI), Telegram, RustDesk, Remmina, Tailscale, cloudflared, rclone |
+| **Đa phương tiện** | Celluloid (mpv, mặc định cho video), Kooha (quay màn hình có tiếng); trợ lý giọng nói [Islet](https://github.com/hotamago/islet) cài sẵn nhưng **tắt**, bật bằng `islet-setup` |
 | **Hỗ trợ từ xa (SSH)** | SSH **tắt sẵn**; bật/tắt bằng nút **SSH** trong Quick Settings (extension [SSH Quick Toggle](https://github.com/hotamago/ssh-quick-toggle) `ssh-quick-toggle@hotamago.github.io`) hoặc `xpath-ssh on/off`. Khi bật, menu hiện lệnh `ssh <user>@<IP>` cho từng card mạng (LAN/Wi-Fi/Tailscale) + `xpath-rescue.local`, fingerprint host key, ai đang kết nối — bấm để copy. Tắt sẽ đóng luôn các phiên đang mở; không cho root đăng nhập |
 | **Hiệu năng** | zram, tắt dịch vụ thừa (đánh chỉ mục file, apt timer, wait-online…), tự giảm hiệu ứng khi chạy trong máy ảo |
 | **An toàn dữ liệu** | Không tự bật swap / tự ráp RAID trên ổ của máy đang cứu; AI agent có sẵn quy tắc an toàn (`~/.claude/CLAUDE.md`…) |
@@ -88,9 +89,10 @@ Log từng stage nằm trong volume (`/work/logs/<stage>.log`, xem bằng `.\bui
 | `10-base` | casper (live boot), kernel + firmware, mạng, tiện ích nền |
 | `20-desktop` | GNOME 50 phiên Ubuntu, ứng dụng nền tảng |
 | `30-tools` | công cụ cứu hộ từ repo Ubuntu (`src/config/packages/*.list`) |
-| `40-thirdparty` | Zen, gh, Tailscale, cloudflared, ibus-bamboo, Boot-Repair, RustDesk, Sniffnet, LocalSend, Telegram, Ventoy, Nerd Font, WhiteSur, GNOME extensions |
+| `40-thirdparty` | Zen, gh, Tailscale, cloudflared, ibus-bamboo, Boot-Repair, RustDesk, Sniffnet, LocalSend, Islet (tắt sẵn), Telegram, Ventoy, Nerd Font, WhiteSur, GNOME extensions |
 | `50-user` | user live (`$LIVE_USER`): oh-my-zsh, nvm/Node, uv, Zed, Claude Code, Codex, agy, omp |
 | `55-claude-sync` | (tuỳ chọn qua `local.conf`) cài cấu hình Claude Code từ repo `claude-sync` |
+| `56-private` | (tuỳ chọn) chép cấu hình riêng không commit từ `src/config/private/` vào home người dùng live |
 | `branding` | sinh logo/icon/theme GRUB/Plymouth từ `assets/` |
 | `60-gnome` | mặc định dconf, Harbor Dock, SSH Quick Toggle, thư mục ứng dụng, autologin |
 | `70-branding` | hình nền, Plymouth, os-release, icon |
@@ -101,7 +103,8 @@ Log từng stage nằm trong volume (`/work/logs/<stage>.log`, xem bằng `.\bui
 ## Tuỳ biến
 
 - `src/config/build.conf` — tên, phiên bản, mirror, user, trình duyệt, theme, tuỳ chọn cài.
-  `src/config/local.conf` ghi đè (mật khẩu, mirror riêng…).
+  `src/config/local.conf` ghi đè (mật khẩu hoặc `LIVE_USER_PASSWORD_HASH`, mirror riêng…).
+- `src/config/private/` — cấu hình riêng không commit (`home/`, `setup.sh`), xem `local.conf.example`.
 - `src/config/packages/*.list` — thêm/bớt gói apt (`?tên` = tuỳ chọn, thiếu thì bỏ qua).
 - `src/config/gnome-extensions.list` — extension lấy từ extensions.gnome.org.
 - `src/overlay/rootfs/` — file chép thẳng vào hệ thống; `src/overlay/home/` — dotfiles người dùng.

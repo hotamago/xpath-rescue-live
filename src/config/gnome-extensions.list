@@ -3,6 +3,7 @@
 # Có sẵn trong gói, không cần liệt kê: AppIndicator, Tiling Assistant (Ubuntu),
 # User Themes (gnome-shell-extension-user-theme); harbor-dock@hotamago.github.io
 # và ssh-quick-toggle@hotamago.github.io được build/cài từ GitHub ở stage 60-gnome;
+# islet@hotamago.github.io cài từ .deb ở stage 40-thirdparty nhưng để TẮT (bật bằng islet-setup);
 # dash-iconsize-fix@hotamago nằm trong overlay
 # (src/overlay/rootfs/usr/share/gnome-shell/extensions).
 # Tiền tố '?' = tuỳ chọn (lỗi tải thì bỏ qua, không làm hỏng build).
