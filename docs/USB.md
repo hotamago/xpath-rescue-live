@@ -63,6 +63,19 @@ Windows 11 mới nhất tải bằng [Fido](https://github.com/pbatard/Fido) (li
 .\Fido.ps1 -Win 11 -Rel Latest -Ed Pro -Lang English -Arch x64 -GetUrl
 ```
 
+### Cập nhật ISO từ Linux
+
+`make-usb.ps1` chỉ chạy trên Windows. Trên Linux, sau `sudo bash src/run-in-container.sh`, thay ISO trên USB Ventoy
+đã cắm (giữ persistence và mọi thứ khác; tên ISO không đổi trong tháng nên `ventoy.json` giữ nguyên):
+
+```sh
+D=/run/media/$USER/Ventoy/XPath
+cp out/xpath-rescue-*-amd64.iso "$D/new.iso.part" && sync
+sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'     # để sha256sum đọc lại từ USB, không từ cache
+sha256sum "$D/new.iso.part"; cat out/xpath-rescue-*-amd64.iso.sha256
+mv "$D/new.iso.part" "$D/xpath-rescue-<ver>-amd64.iso" && sync   # chỉ khi hai mã khớp
+```
+
 ### Chép tay
 
 1. Cài Ventoy lên USB (Ventoy2Disk trên Windows, hoặc `xpath-ventoy` ngay trong XPath Rescue).
