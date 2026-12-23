@@ -12,7 +12,9 @@ giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop,
 > resumable build in a podman container (driven from Windows via WSL2 or from Linux), tested in
 > VirtualBox for BIOS, UEFI and Secure Boot, and written to a Ventoy USB by `make-usb.ps1`. SSH is
 > off by default and toggled from GNOME Quick Settings with
-> [SSH Quick Toggle](https://github.com/hotamago/ssh-quick-toggle). The rest of this README is in
+> [SSH Quick Toggle](https://github.com/hotamago/ssh-quick-toggle),
+> [Stowage](https://github.com/hotamago/stowage), [Fathom](https://github.com/hotamago/fathom) and
+> [Menu Leak Fix](https://github.com/hotamago/menu-leak-fix). The rest of this README is in
 > Vietnamese.
 
 ![Menu GRUB](docs/images/grub-uefi.png)
@@ -29,7 +31,7 @@ giao diện GNOME lai macOS, nhận diện XPath từ boot loader tới desktop,
 |---|---|
 | **Nền tảng** | Ubuntu 26.04 LTS build từ đầu (debootstrap + casper), **không snap**, `apt` đầy đủ; `distrobox` để dùng `pacman`/AUR, `dnf`… trong container |
 | **Khởi động** | BIOS + UEFI, **Secure Boot** (shim/GRUB/kernel ký số của Canonical), chạy từ RAM (`toram`), **persistent** (tự tạo phân vùng lưu trên USB), Memtest86+, vào Windows, vào UEFI |
-| **Giao diện** | GNOME 50 kiểu macOS: Yaru tím + icon WhiteSur-dark, font Inter / JetBrainsMono Nerd, dock **Harbor Dock**, Blur my Shell, Vitals giữa thanh trên, Space Bar + Top Bar Organizer (giờ bên trái), Clipboard (Super+C), Caffeine, Quick Settings Scroll (Quick Settings cuộn được khi dài quá màn hình), Magic Lamp, Tiling Assistant, menu logo XPath, gõ tiếng Việt **ibus-bamboo** (Super+Space) |
+| **Giao diện** | GNOME 50 kiểu macOS: Yaru tím + icon WhiteSur-dark, font Inter / JetBrainsMono Nerd, dock **Harbor Dock**, Blur my Shell, [Fathom](https://github.com/hotamago/fathom) giữa thanh trên, Space Bar + Top Bar Organizer (giờ bên trái), [Stowage](https://github.com/hotamago/stowage) (lịch sử clipboard, Super+C, chỉ nằm trên RAM), [Menu Leak Fix](https://github.com/hotamago/menu-leak-fix) (chặn GNOME rò bộ nhớ), Caffeine, Quick Settings Scroll (Quick Settings cuộn được khi dài quá màn hình), Magic Lamp, Tiling Assistant, menu logo XPath, gõ tiếng Việt **ibus-bamboo** (Super+Space) |
 | **Nhận diện** | Theme GRUB riêng, Plymouth logo XPath, hình nền, icon, avatar, logo `fastfetch`, icon `.ico` khi cắm vào Windows |
 | **Terminal** | Ptyxis + zsh + oh-my-zsh (autosuggestions, syntax-highlighting, fzf-tab) + Starship + JetBrainsMono Nerd Font |
 | **AI & dev** | Claude Code, Codex CLI, Antigravity CLI (`agy`), oh-my-pi (`omp`), Zed, nvm/Node LTS, Python + **uv**, podman, gh, build-essential |
@@ -89,12 +91,12 @@ Log từng stage nằm trong volume (`/work/logs/<stage>.log`, xem bằng `.\bui
 | `10-base` | casper (live boot), kernel + firmware, mạng, tiện ích nền |
 | `20-desktop` | GNOME 50 phiên Ubuntu, ứng dụng nền tảng |
 | `30-tools` | công cụ cứu hộ từ repo Ubuntu (`src/config/packages/*.list`) |
-| `40-thirdparty` | Zen, gh, Tailscale, cloudflared, ibus-bamboo, Boot-Repair, RustDesk, Sniffnet, LocalSend, Islet (tắt sẵn), Telegram, Ventoy, Nerd Font, WhiteSur, GNOME extensions |
+| `40-thirdparty` | Zen, gh, Tailscale, cloudflared, ibus-bamboo, Boot-Repair, RustDesk, Sniffnet, LocalSend, Islet (tắt sẵn), Stowage, Fathom, Telegram, Ventoy, Nerd Font, WhiteSur, GNOME extensions |
 | `50-user` | user live (`$LIVE_USER`): oh-my-zsh, nvm/Node, uv, Zed, Claude Code, Codex, agy, omp |
 | `55-claude-sync` | (tuỳ chọn qua `local.conf`) cài cấu hình Claude Code từ repo `claude-sync` |
 | `56-private` | (tuỳ chọn) chép cấu hình riêng không commit từ `src/config/private/` vào home người dùng live |
 | `branding` | sinh logo/icon/theme GRUB/Plymouth từ `assets/` |
-| `60-gnome` | mặc định dconf, Harbor Dock, SSH Quick Toggle, thư mục ứng dụng, autologin |
+| `60-gnome` | mặc định dconf, Harbor Dock, SSH Quick Toggle, Menu Leak Fix, thư mục ứng dụng, autologin |
 | `70-branding` | hình nền, Plymouth, os-release, icon |
 | `80-finalize` | zram, sysctl, dịch vụ, casper, initramfs |
 | `90-cleanup` | file boot ký số, trả mirror chuẩn, dọn rác |

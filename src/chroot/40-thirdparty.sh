@@ -174,14 +174,17 @@ apt_install "$(gh_release_file localsend/localsend 'LocalSend-{ver}-linux-x86-64
 
 # Islet: trợ lý giọng nói kiểu "dynamic island" (daemon + extension). Cài sẵn nhưng TẮT: extension không
 # nằm trong enabled-extensions, service không bật. Muốn dùng: chạy `islet-setup` (tải model, bật cả hai).
-islet_deb=$(gh_release_file hotamago/islet 'islet_{ver}_amd64.deb')
-islet_sums=$(gh_release_file hotamago/islet 'SHA256SUMS')
-islet_want=$(awk '$2 ~ /^islet_[^ ]*_amd64\.deb$/ {print $1; exit}' "$islet_sums")
-[ -n "$islet_want" ] && [ "$(sha256sum "$islet_deb" | cut -d' ' -f1)" = "$islet_want" ] \
-  || die "Islet: SHA256 của .deb không khớp SHA256SUMS"
+islet_deb=$(gh_deb_checked hotamago/islet islet)
 apt_install "$islet_deb"
 systemctl --global disable islet.service >/dev/null 2>&1 || true
 ok "Islet $(dpkg-query -W -f '${Version}' islet) (tắt sẵn)"
+
+# Stowage (lịch sử clipboard) và Fathom (theo dõi hệ thống trên thanh trên): dịch vụ Rust + extension, bật ở 60-gnome.
+# Dịch vụ tự chạy qua D-Bus khi extension gọi, không cần enable.
+stowage_deb=$(gh_deb_checked hotamago/stowage stowage)
+fathom_deb=$(gh_deb_checked hotamago/fathom fathom)
+apt_install "$stowage_deb" "$fathom_deb"
+ok "Stowage $(dpkg-query -W -f '${Version}' stowage), Fathom $(dpkg-query -W -f '${Version}' fathom)"
 
 tmp=$(mktemp -d)
 # LocalSend CLI — gửi/nhận file từ terminal (tiện khi GUI lỗi)

@@ -4,8 +4,7 @@ gdm3
 ubuntu-session
 gnome-shell-ubuntu-extensions
 gnome-shell-extension-user-theme
-# typelib cho extension: Vitals (GTop), quicklist của dock (Dbusmenu)
-gir1.2-gtop-2.0
+# typelib cho extension: quicklist của dock (Dbusmenu)
 gir1.2-dbusmenu-glib-0.4
 gsettings-ubuntu-schemas
 yaru-theme-gtk

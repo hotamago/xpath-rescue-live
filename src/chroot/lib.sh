@@ -95,6 +95,18 @@ gh_release_file() {
   fetch "https://github.com/$repo/releases/download/$tag/$name" "${repo//\//_}-$tag-$name"
 }
 
+# gh_deb_checked <owner/repo> <tên gói> — tải .deb amd64, đối chiếu SHA256SUMS cùng bản phát hành, in đường dẫn.
+# Gán vào biến rồi mới dùng: lỗi trong "$(...)" đặt thẳng ở tham số không dừng build.
+gh_deb_checked() {
+  local repo=$1 pkg=$2 deb sums want
+  deb=$(gh_release_file "$repo" "${pkg}_{ver}_amd64.deb") || return 1
+  sums=$(gh_release_file "$repo" 'SHA256SUMS') || return 1
+  want=$(awk -v p="${pkg}_" 'index($2, p) == 1 && $2 ~ /_amd64\.deb$/ {print $1; exit}' "$sums")
+  [ -n "$want" ] && [ "$(sha256sum "$deb" | cut -d' ' -f1)" = "$want" ] \
+    || die "$pkg: SHA256 của .deb không khớp SHA256SUMS"
+  echo "$deb"
+}
+
 # as_user '<lệnh bash>' — chạy với tư cách người dùng live (HOME, PATH chuẩn)
 as_user() {
   runuser -u "$LIVE_USER" -- env -i \

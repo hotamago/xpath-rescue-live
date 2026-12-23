@@ -1,17 +1,16 @@
 # GNOME Shell extensions tải từ extensions.gnome.org (bản tương thích GNOME 50).
 # Bộ extension GNOME mặc định của XPath Rescue.
 # Có sẵn trong gói, không cần liệt kê: AppIndicator, Tiling Assistant (Ubuntu),
-# User Themes (gnome-shell-extension-user-theme); harbor-dock@hotamago.github.io
-# và ssh-quick-toggle@hotamago.github.io được build/cài từ GitHub ở stage 60-gnome;
+# User Themes (gnome-shell-extension-user-theme); harbor-dock, ssh-quick-toggle và menu-leak-fix
+# (@hotamago.github.io) được build từ GitHub ở stage 60-gnome;
+# stowage (clipboard, Super+C) và fathom (CPU/RAM/nhiệt độ trên thanh trên) cài từ .deb ở stage 40-thirdparty;
 # islet@hotamago.github.io cài từ .deb ở stage 40-thirdparty nhưng để TẮT (bật bằng islet-setup);
 # dash-iconsize-fix@hotamago nằm trong overlay
 # (src/overlay/rootfs/usr/share/gnome-shell/extensions).
 # Tiền tố '?' = tuỳ chọn (lỗi tải thì bỏ qua, không làm hỏng build).
 
-Vitals@CoreCoding.com                                  # CPU/RAM/nhiệt độ giữa thanh trên
 space-bar@luchrioh                                     # chỉ báo workspace kiểu "1 +"
 top-bar-organizer@julian.gse.jsts.xyz                  # sắp xếp thanh trên (giờ bên trái)
-clipboard-indicator@tudmotu.com                        # lịch sử clipboard (Super+C)
 caffeine@patapon.info                                  # chống ngủ khi đang cứu dữ liệu
 blur-my-shell@aunetx                                   # hiệu ứng kính mờ
 ?quick-settings-scroll@diskmth.fr                      # Quick Settings cuộn được khi cao hơn màn hình
